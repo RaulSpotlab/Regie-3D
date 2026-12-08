@@ -96,28 +96,122 @@
 #regieCloudMessage{font-size:13px;line-height:1.5;margin-top:14px;white-space:pre-wrap}#regieCloudMessage[data-error="true"]{color:var(--red)}
 #regieCloudDialog .cloud-note{font-size:12px;margin-top:14px}
 @media print{#regieCloudDialog,#regieCloudButton,#regieCloudStatus{display:none!important}}
+
+#regieCloudDialog{--login-green:#b7e4bd;width:100%;height:100%;max-width:none;max-height:none;inset:0;margin:0;padding:clamp(20px,4vw,64px);border:0;border-radius:0;background:linear-gradient(110deg,#081712d9 0%,#081712ab 50%,#08171266 100%);color:#f3f7f4;box-shadow:none;overflow:auto}
+#regieCloudDialog::backdrop{background:#04100b55;backdrop-filter:blur(6px)}
+#regieCloudDialog[open]{display:flex;flex-direction:column;justify-content:space-between;gap:32px}
+#regieCloudDialog .login-top{display:flex;justify-content:space-between;align-items:center;gap:20px}
+#regieCloudDialog .login-brand{font-size:24px;font-weight:750;letter-spacing:.12em;color:#fff}
+#regieCloudDialog .login-brand span{font-size:10px;font-weight:500;letter-spacing:.2em;display:block;color:#c2d6ca;margin-top:2px}
+#regieCloudDialog button{transition:background-color .16s ease,transform .16s ease;border:1px solid #ffffff28;background:#ffffff0b;color:#f3f7f4;border-radius:10px;padding:12px 16px;font-weight:550}
+#regieCloudDialog button:hover:not(:disabled){background:#ffffff18}
+#regieCloudDialog button:active:not(:disabled){transform:translateY(1px)}
+#regieCloudDialog button:focus-visible,#regieCloudDialog input:focus-visible{outline:2px solid var(--login-green);outline-offset:3px}
+#regieCloudDialog #regieCloudClose{font-size:12px;padding:9px 13px;font-weight:400}
+#regieCloudDialog .login-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,420px);align-items:center;gap:clamp(32px,8vw,130px);width:min(1080px,100%);margin:auto}
+#regieCloudDialog .login-intro{align-self:center;max-width:530px}
+#regieCloudDialog .login-eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:#b7e4bd;display:flex;align-items:center;gap:10px;margin-bottom:22px}
+#regieCloudDialog .login-eyebrow::before{content:'';width:7px;height:7px;border-radius:50%;background:#b7e4bd;box-shadow:0 0 18px #b7e4bd66}
+#regieCloudDialog .login-intro h1{font-size:clamp(36px,4.8vw,66px);line-height:1.08;font-weight:500;letter-spacing:-.055em;margin:0 0 22px;color:#f3f7f4}
+#regieCloudDialog .login-intro h1 span{color:#b7e4bd}
+#regieCloudDialog .login-intro p{font-size:15px;line-height:1.7;color:#c4d0c9;max-width:370px}
+#regieCloudDialog .login-caption{display:flex;align-items:center;gap:12px;margin-top:40px;color:#a9beb0;font-size:12px}
+#regieCloudDialog .login-caption svg{width:32px;height:32px;color:#b7e4bd}
+#regieCloudDialog .login-card{width:100%;background:#101e18f5;border:1px solid #ffffff20;border-radius:22px;padding:clamp(24px,3vw,38px);box-shadow:0 28px 80px #0004;animation:regieLoginEnter .3s ease both}
+#regieCloudDialog .login-card h2{font-size:26px;font-weight:550;letter-spacing:-.035em;margin:0 0 8px;color:#f3f7f4}
+#regieCloudDialog #regieCloudAccount{font-size:13px;color:#aabeb1;line-height:1.6;margin:0 0 26px}
+#regieCloudDialog label{font-size:12px;font-weight:500;color:#d6e1da;margin:18px 0 8px}
+#regieCloudDialog input{background:#09150f;border:1px solid #ffffff24;border-radius:10px;color:#f3f7f4;padding:13px 14px;font-size:14px;transition:border-color .16s ease;min-width:0}
+#regieCloudDialog input:focus{border-color:#b7e4bd}
+#regieCloudDialog input::placeholder{color:#72897a;opacity:1}
+#regieCloudDialog .login-password{position:relative}
+#regieCloudDialog .login-password input{padding-right:74px}
+#regieCloudDialog #regieCloudPasswordToggle{position:absolute;right:5px;top:5px;bottom:5px;border:0;background:transparent;padding:5px 10px;font-size:11px;font-weight:400;color:#afc5b7}
+#regieCloudDialog #regieCloudLoginSubmit,#regieCloudDialog #regieCloudSave{background:#b7e4bd;color:#102718;border-color:#b7e4bd}
+#regieCloudDialog #regieCloudLoginSubmit:hover,#regieCloudDialog #regieCloudSave:hover{background:#c8edce}
+#regieCloudDialog #regieCloudLoginSubmit{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:26px;padding:14px 16px}
+#regieCloudDialog #regieCloudLoginSubmit::after{content:'→';font-size:20px;line-height:1}
+#regieCloudDialog #regieCloudLoginSubmit:disabled::after{content:''}
+#regieCloudDialog .cloud-note{font-size:11px;color:#91a99a;line-height:1.7;margin-top:22px}
+#regieCloudDialog .login-footer{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#a9beb0;display:flex;justify-content:space-between;gap:16px}
+#regieCloudDialog #regieCloudMessage:empty{display:none}
+#regieCloudDialog #regieCloudMessage{font-size:12px;margin-top:18px;color:#b7e4bd;padding:12px;border:1px solid #ffffff20;border-radius:8px;background:#ffffff05}
+#regieCloudDialog #regieCloudMessage[data-error="true"]{color:#ffb4aa;border-color:#ffb4aa44}
+#regieCloudDialog[data-view="projects"] .login-intro{display:none}
+#regieCloudDialog[data-view="projects"] .login-layout{display:block;width:min(820px,100%)}
+#regieCloudDialog[data-view="projects"] .login-card{padding:32px}
+#regieCloudDialog .cloud-actions{margin-top:8px}
+#regieCloudDialog #regieCloudProjects>p{color:#aabeb1;font-size:13px;line-height:1.6}
+#regieCloudDialog #regieCloudList{max-height:36vh;overflow:auto;margin-top:22px}
+#regieCloudDialog #regieCloudList li{border-color:#ffffff18}
+#regieCloudDialog #regieCloudList strong{font-size:14px;font-weight:500}
+#regieCloudDialog #regieCloudList small{color:#91a99a;font-size:11px}
+#regieCloudDialog #regieCloudList>p{font-size:13px;line-height:1.7;color:#aabeb1;padding:22px 0}
+@keyframes regieLoginEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:740px){#regieCloudDialog{padding:22px;gap:24px}#regieCloudDialog .login-layout{grid-template-columns:1fr;max-width:440px;gap:26px;margin:10px auto}#regieCloudDialog .login-intro h1{font-size:34px;margin-bottom:12px}#regieCloudDialog .login-intro p{font-size:13px}#regieCloudDialog .login-eyebrow{margin-bottom:12px}#regieCloudDialog .login-caption{display:none}#regieCloudDialog .login-card{padding:24px;border-radius:18px}#regieCloudDialog .login-footer{font-size:9px;letter-spacing:.07em}#regieCloudDialog[data-view="projects"] .login-card{padding:24px}}
+@media(prefers-reduced-motion:reduce){#regieCloudDialog .login-card{animation:none}#regieCloudDialog button,#regieCloudDialog input{transition:none}}
+@media print{#regieCloudDialog[open]{display:none!important}}
+#regieCloudDialog .signup-switch{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;font-size:12px;color:#aabeb1;margin-top:16px}
+#regieCloudDialog .signup-switch button,#regieCloudDialog .signup-legal-links button{border:0;padding:2px 3px;margin:0;background:none;color:#b7e4bd;font-size:12px;font-weight:500;text-decoration:underline;text-underline-offset:3px;min-height:28px}
+#regieCloudDialog .signup-acceptance{display:flex;align-items:flex-start;gap:11px;margin-top:20px}
+#regieCloudDialog #regieLegalAccept{width:18px;height:18px;padding:0;flex-shrink:0;accent-color:#b7e4bd;margin:4px 0 0;cursor:pointer}
+#regieCloudDialog .signup-acceptance label{margin:0;font-weight:400;line-height:1.7}
+#regieCloudDialog .signup-legal-links{display:flex;align-items:center;gap:3px;flex-wrap:wrap;font-size:12px;color:#aabeb1}
+#regieCloudDialog .signup-password-hint{font-size:11px;color:#aabeb1;margin-top:8px;line-height:1.6}
+#regieLegalDialog{background:#101e18;color:#f3f7f4;width:min(760px,calc(100% - 32px));max-height:86vh;padding:clamp(20px,4vw,36px);border:1px solid #ffffff30;border-radius:18px;box-shadow:0 24px 80px #0007}
+#regieLegalDialog::backdrop{background:#030b08b8}
+#regieLegalDialog .legal-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;position:sticky;top:0;background:#101e18;padding-bottom:16px}
+#regieLegalDialog h2{font-size:22px;margin:0}
+#regieLegalDialog button{border:1px solid #ffffff30;border-radius:8px;background:#ffffff0b;color:#f3f7f4;padding:10px 14px;font:inherit;cursor:pointer}
+#regieLegalDialog button:focus-visible{outline:2px solid #b7e4bd;outline-offset:3px}
+#regieLegalDialog .legal-draft{padding:12px;border:1px solid #ffdb8c44;border-radius:8px;color:#f4d59a;font-size:12px;line-height:1.6;margin:0 0 20px}
+#regieLegalBody{white-space:pre-wrap;font-size:13px;color:#d6e1da;line-height:1.8;overflow-wrap:anywhere}
+@media print{#regieLegalDialog{display:none!important}}
 </style>
 </head>
 <body>
 <header><div><h1>RÉGIE · Studio 3D</h1><p>51,11 m² · 7.72 × 6.62 m · grid operacional 5 × 6</p></div><p id="sceneSummary">A La Crime · 11 luzes · 8 itens cenográficos · 1 câmeras · 1 Meccha</p><span id="modeBadge" role="status"></span><div class="app-modes"><label for="themeMode">Tema</label><select id="themeMode" aria-label="Tema de exibição"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select><button id="fullscreenMode" type="button" aria-pressed="false">Tela cheia</button><button id="saveHtml" type="button" title="Salvar uma cópia HTML com todas as cenas" aria-keyshortcuts="Control+s Meta+s">Salvar HTML</button><button id="shareWorkspace" type="button">Baixar HTML</button><button id="regieCloudButton" type="button">Entrar / Meus projetos</button><span id="regieCloudStatus" role="status" aria-live="polite">Salvo neste navegador</span><span id="htmlSaveStatus" class="html-save-status" role="status" aria-live="polite">Ctrl+S / ⌘S · salvar alterações no HTML</span></div></header>
-
-<dialog id="regieCloudDialog" aria-labelledby="regieCloudTitle">
- <div class="cloud-heading"><h2 id="regieCloudTitle">Meus projetos</h2><button id="regieCloudClose" type="button" aria-label="Fechar meus projetos">Fechar</button></div>
- <p id="regieCloudAccount">Entre para salvar seus projetos na conta.</p>
- <form id="regieCloudLogin">
-  <label for="regieCloudEmail">E-mail</label><input id="regieCloudEmail" type="email" autocomplete="username" required maxlength="254">
-  <label for="regieCloudPassword">Senha</label><input id="regieCloudPassword" type="password" autocomplete="current-password" required>
-  <button id="regieCloudLoginSubmit" type="submit">Entrar</button>
-  <p class="cloud-note">Use a conta cadastrada para acessar seus projetos privados.</p>
- </form>
- <section id="regieCloudProjects" hidden aria-label="Projetos da conta">
-  <div class="cloud-actions"><button id="regieCloudSave" type="button">Salvar online</button><button id="regieCloudSaveAs" type="button">Salvar como</button><button id="regieCloudRefresh" type="button">Atualizar lista</button><button id="regieCloudSignOut" type="button">Sair</button></div>
-  <p>Um projeto guarda todas as suas cenas. Clique em “Salvar online” após editar.</p>
-  <ul id="regieCloudList" aria-label="Lista de projetos"></ul>
- </section>
- <p id="regieCloudMessage" role="status" aria-live="polite"></p>
- <p class="cloud-note">O salvamento no navegador continua ativo. Para acessar em outro dispositivo, salve online e entre com a mesma conta.</p>
+<dialog id="regieCloudDialog" aria-labelledby="regieCloudTitle" data-view="login">
+ <div class="login-top"><div class="login-brand" aria-label="RÉGIE Studio 3D">RÉGIE<span>STUDIO 3D</span></div><button id="regieCloudClose" type="button">Voltar ao mapa</button></div>
+ <div class="login-layout">
+  <section class="login-intro" aria-label="Seu espaço de criação">
+   <div class="login-eyebrow">Seu espaço de criação</div>
+   <h1>Da ideia<br>ao <span>cenário.</span></h1>
+   <p>Planeje cada detalhe do seu estúdio.<br>Suas cenas, luzes e câmeras, no mesmo lugar.</p>
+   <div class="login-caption"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="m16 3 12 7v13l-12 7L4 23V10L16 3Z M4 10l12 7 12-7M16 17v13" stroke="currentColor" stroke-width="1.2"/></svg><span>Um novo ponto de vista para cada projeto.</span></div>
+  </section>
+  <div class="login-card">
+   <h2 id="regieCloudTitle">Bem-vindo de volta.</h2>
+   <p id="regieCloudAccount">Entre para acessar seus projetos e continuar de onde parou.</p>
+   <form id="regieCloudLogin">
+    <label for="regieCloudEmail">E-mail</label><input id="regieCloudEmail" type="email" autocomplete="username" placeholder="seu@email.com" required maxlength="254" autofocus>
+    <label for="regieCloudPassword">Senha</label><div class="login-password"><input id="regieCloudPassword" type="password" autocomplete="current-password" placeholder="Sua senha" required><button id="regieCloudPasswordToggle" type="button" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></div>
+    <div id="regieSignupFields" hidden>
+     <p class="signup-password-hint" id="regieSignupPasswordHint">Use pelo menos 10 caracteres. Prefira uma senha exclusiva.</p>
+     <div class="signup-acceptance"><input id="regieLegalAccept" type="checkbox"><div><label for="regieLegalAccept">Li e aceito os documentos abaixo.</label><div class="signup-legal-links"><button type="button" data-regie-legal="terms">Termos de Uso</button><span>e</span><button type="button" data-regie-legal="privacy">Política de Privacidade</button></div></div></div>
+    </div>
+    <button id="regieCloudLoginSubmit" type="submit">Entrar no estúdio</button>
+    <div class="signup-switch"><span id="regieAuthSwitchHint">Ainda não tem conta?</span><button type="button" id="regieAuthSwitch">Criar conta</button></div>
+    <p class="cloud-note">Seus projetos são privados e ficam disponíveis na sua conta.</p>
+   </form>
+   <section id="regieCloudProjects" hidden aria-label="Projetos da conta">
+    <div class="cloud-actions"><button id="regieCloudSave" type="button">Salvar online</button><button id="regieCloudSaveAs" type="button">Salvar como</button><button id="regieCloudRefresh" type="button">Atualizar lista</button><button id="regieCloudSignOut" type="button">Sair da conta</button></div>
+    <p>Salve seu projeto para continuar em outro dispositivo. Todas as cenas ficam juntas.</p>
+    <ul id="regieCloudList" aria-label="Lista de projetos"></ul>
+   </section>
+   <p id="regieCloudMessage" role="status" aria-live="polite"></p>
+  </div>
+ </div>
+ <div class="login-footer"><span>Planejamento audiovisual</span><span>RÉGIE · Studio 3D</span></div>
 </dialog>
+<dialog id="regieLegalDialog" aria-labelledby="regieLegalTitle"><div class="legal-heading"><h2 id="regieLegalTitle">Termos de Uso</h2><button type="button" id="regieLegalClose">Voltar</button></div><p class="legal-draft">Versão inicial · responsável e contato ainda precisam ser definidos antes da abertura ao público.</p><article id="regieLegalBody"></article></dialog>
+
+<script id="regieLegalData" type="application/json">{
+  "version": "2026-12-08-draft-1",
+  "terms": "TERMOS DE USO — RÉGIE STUDIO 3D\nVersão inicial: 08/12/2026\n\nMINUTA: a identificação do responsável pela operação e o canal de contato ainda precisam ser definidos antes da abertura ao público. Este texto descreve as funções atuais da aplicação e deve ser revisto conforme a operação.\n\n1. Sobre o serviço\nO RÉGIE é uma ferramenta de planejamento audiovisual para organizar cenas, objetos, câmeras e iluminação em um mapa do estúdio. As visualizações são simulações e podem conter medidas estimadas. Não substituem projetos técnicos, inspeções do local, cálculo estrutural ou validação de segurança de equipamentos.\n\n2. Conta e acesso\nO cadastro utiliza e-mail e senha. Você deve fornecer informações corretas, manter suas credenciais protegidas e utilizar apenas contas e conteúdos para os quais tenha autorização. A confirmação do e-mail pode ser exigida. Não compartilhe senhas nem use a aplicação para acessar dados de terceiros sem permissão.\n\n3. Seus projetos e direitos\nOs direitos sobre os materiais inseridos permanecem com seus titulares. Você declara ter autorização para usar os arquivos enviados. O processamento desses materiais se limita ao necessário para armazenar, exibir e exportar seus projetos e operar o serviço. Este cadastro não concede autorização para publicar seus projetos, usá-los em publicidade ou treinar modelos de IA com seu conteúdo.\n\n4. Salvamento e exportação\nO salvamento no navegador depende do dispositivo e pode ser perdido ao limpar seus dados. O salvamento online exige uma conta e o comando Salvar online; ele não é automático. Mantenha cópias exportadas dos trabalhos importantes. Um projeto online reúne todas as cenas; o HTML compartilhável exporta somente a cena em destaque. Arquivos que você compartilhar poderão ser vistos e copiados por quem os receber.\n\n5. Uso permitido\nNão envie conteúdo ilícito, viole direitos de terceiros, tente invadir contas, prejudicar a infraestrutura ou contornar limites e controles de acesso. A administração poderá restringir acesso em caso de abuso ou necessidade de proteção do serviço, respeitados os direitos aplicáveis.\n\n6. Disponibilidade e alterações\nRecursos podem mudar e ocorrer interrupções ou falhas. Não há promessa de disponibilidade contínua, de armazenamento ilimitado ou de precisão absoluta das simulações. Essas condições não afastam responsabilidades legais nem direitos que não possam ser limitados por contrato. Mudanças relevantes nestes termos deverão ser informadas antes de sua aplicação, com novo aceite quando necessário.\n\n7. Dados e encerramento\nA Política de Privacidade descreve o tratamento de dados. Você pode exportar seus projetos pelas funções disponíveis. Pedidos de encerramento da conta e questões sobre dados dependerão do canal de atendimento a ser definido pela administração; não há exclusão automática de conta nesta versão.\n\n8. Responsável e contato\nResponsável pela operação: ainda não definido. Canal de contato e atendimento: ainda não definido. Esses dados devem ser preenchidos antes da abertura pública do serviço.\n\n9. Lei aplicável\nAplicam-se as leis brasileiras e os direitos previstos na legislação pertinente, inclusive de proteção de dados e de defesa do consumidor quando aplicáveis. Não é exigida renúncia a direitos legais.",
+  "privacy": "POLÍTICA DE PRIVACIDADE — RÉGIE STUDIO 3D\nVersão inicial: 08/12/2026\n\nMINUTA: a identificação do responsável pelo tratamento de dados e o canal de contato ainda não foram definidos. Esses dados precisam ser completados antes da abertura ao público. Esta versão não é uma certificação de conformidade jurídica.\n\n1. Responsável pelo tratamento\nIdentificação do responsável: ainda não definida. Canal de contato para privacidade: ainda não definido. A administração que disponibiliza o RÉGIE deverá completar essas informações.\n\n2. Dados tratados e finalidades\nO cadastro utiliza seu e-mail e uma senha processada pelo serviço de autenticação Supabase. A aplicação não grava sua senha nos projetos ou nas exportações HTML. Também são tratados o identificador da conta, sessões de acesso, dados técnicos de funcionamento e segurança e os projetos que você decide salvar online, incluindo nomes, cenas e arquivos incorporados.\nO registro de aceite contém o identificador da conta, a versão dos documentos e a data e hora registradas no servidor. Esses dados permitem criar e autenticar contas, guardar e abrir projetos, proteger o acesso e demonstrar quais condições foram apresentadas e aceitas. Não há cadastro obrigatório para usar apenas o mapa local.\n\n3. Bases e limites do tratamento\nOs dados necessários à conta e ao salvamento são tratados para executar o serviço solicitado. Obrigações legais e exercício regular de direitos podem justificar registros específicos. Finalidades opcionais que dependam de consentimento deverão ter manifestação separada; este aceite não autoriza marketing, venda de dados ou usos genéricos do conteúdo.\n\n4. Serviços e armazenamento\nO Supabase fornece autenticação e banco de dados. O projeto atual está hospedado na região us-east-2, nos Estados Unidos; isso envolve armazenamento fora do Brasil, cujas condições devem ser avaliadas pelo responsável. O GitHub Pages hospeda o código público do site e pode processar dados técnicos de acesso conforme suas próprias políticas. Os projetos salvos na conta não são publicados no repositório pelo comando Salvar online.\nDados podem ser acessados por provedores e pela administração autorizada na medida necessária à operação, suporte e cumprimento de obrigações. Projetos são protegidos por regras de acesso por conta; isso não significa criptografia de ponta a ponta nem impossibilidade de acesso administrativo autorizado.\n\n5. Armazenamento no dispositivo\nO site usa armazenamento local para manter cenas, preferências e a sessão de autenticação. Não há ferramentas de publicidade ou medição de audiência adicionadas nesta versão. Limpar os dados do navegador pode apagar cenas locais e encerrar sua sessão. Em dispositivos compartilhados, encerre a sessão e remova cópias locais quando necessário.\n\n6. Conservação e segurança\nOs projetos online ficam associados à conta enquanto forem mantidos no serviço. A definição de prazos de retenção, descarte e atendimento de pedidos de exclusão ainda precisa ser formalizada pela administração. Não há exclusão automática de conta nesta versão. Registros que precisem ser conservados por obrigação legal ou exercício de direitos deverão ter finalidade e prazo justificáveis. Nenhum sistema oferece segurança absoluta.\n\n7. Seus direitos\nVocê pode solicitar confirmação do tratamento, acesso, correção, informações sobre compartilhamento e, nas hipóteses legais, portabilidade, anonimização, bloqueio ou eliminação de dados e revogação de consentimentos opcionais. Também pode exportar seus projetos pela aplicação. O canal para receber essas solicitações precisa ser definido antes da abertura ao público.\n\n8. Conteúdo e compartilhamento\nEvite inserir dados pessoais de terceiros, informações sensíveis ou materiais sem autorização. Exportar e compartilhar um HTML cria uma cópia fora dos controles da conta; você decide com quem compartilhá-la. A aplicação não usa automaticamente seus projetos para treinar IA.\n\n9. Atualizações\nMudanças relevantes nesta política deverão ser comunicadas de forma acessível. Novas finalidades e alterações que exijam consentimento deverão ser apresentadas separadamente. Consulte a versão indicada neste documento e no registro de aceite."
+}
+</script>
 
 <nav class="workspace-nav" aria-label="Mapa e páginas integradas"><div id="workspaceTabs" class="workspace-tabs"></div><button id="importHtml" type="button">+ Integrar HTML</button><input id="htmlImport" type="file" accept=".html,.htm,text/html" multiple="" hidden=""></nav>
 <main id="mapWorkspace">
@@ -1525,17 +1619,28 @@ setupLavanderiaReview();lavSetupMotionResolution();
  'use strict';
  const CONFIG={url:'https://yuxcqetcjaojuikgfayw.supabase.co',key:'sb_publishable_czHOFjqtwCOvn2sWP2qSCA_-3OlzmOD'};
  const $=id=>document.getElementById(id);
+ const LEGAL=JSON.parse($('regieLegalData').textContent);
+ let authMode='login';
  let client=null,session=null,bound=null,busy=false,savedSnapshot=null,workingSnapshot=stateJSON(),localDirty=false,authSerial=0;
  const bindingKey=()=>`regie-cloud-binding-v1:${storageKey}:${session?.user.id||''}`;
  function remember(){try{if(bound)localStorage.setItem(bindingKey(),JSON.stringify(bound));else localStorage.removeItem(bindingKey())}catch{}}
  function message(text,error=false){$('regieCloudMessage').textContent=text;$('regieCloudMessage').dataset.error=String(error)}
  function status(){
   const user=session?.user;
+  $('regieCloudDialog').dataset.view=user?'projects':'login';
+  const signup=authMode==='signup';
+  $('regieCloudTitle').textContent=user?'Seus projetos.':signup?'Crie sua conta.':'Bem-vindo de volta.';
   $('regieCloudLogin').hidden=!!user;$('regieCloudProjects').hidden=!user;
-  $('regieCloudAccount').textContent=user?user.email||'Conta conectada':'Entre para salvar seus projetos na conta.';
+  $('regieCloudAccount').textContent=user?user.email||'Conta conectada':signup?'Salve seus cenários e continue em qualquer dispositivo.':'Entre para salvar seus projetos na conta.';
+  $('regieSignupFields').hidden=!signup;$('regieLegalAccept').required=signup;
+  $('regieCloudPassword').minLength=signup?10:0;$('regieCloudPassword').autocomplete=signup?'new-password':'current-password';
+  if(signup)$('regieCloudPassword').setAttribute('aria-describedby','regieSignupPasswordHint');else $('regieCloudPassword').removeAttribute('aria-describedby');
+  $('regieAuthSwitchHint').textContent=signup?'Já tem uma conta?':'Ainda não tem conta?';
+  $('regieAuthSwitch').textContent=signup?'Entrar':'Criar conta';$('regieAuthSwitch').disabled=busy;
   $('regieCloudSave').disabled=busy||!user||MOBILE_VIEWER;$('regieCloudSaveAs').disabled=busy||!user||MOBILE_VIEWER;
   $('regieCloudSignOut').disabled=busy;$('regieCloudRefresh').disabled=busy;
   $('regieCloudLoginSubmit').disabled=busy;
+  $('regieCloudLoginSubmit').textContent=busy?(signup?'Criando conta…':'Conectando…'):(signup?'Criar minha conta':'Entrar no estúdio');
   $('regieCloudStatus').textContent=bound?`${bound.name} · ${localDirty?'alterações por salvar':'salvo na conta'}`:'Salvo neste navegador';
   $('regieCloudSave').textContent=busy?'Aguarde…':'Salvar online';
   $('regieCloudButton').textContent=user?'Meus projetos':'Entrar / Meus projetos';
@@ -1561,6 +1666,11 @@ setupLavanderiaReview();lavSetupMotionResolution();
   const code=error?.code||'',text=String(error?.message||error||'');
   if(code==='invalid_credentials'||/Invalid login credentials/i.test(text))return'E-mail ou senha incorretos.';
   if(code==='email_not_confirmed')return'Confirme seu e-mail antes de entrar.';
+  if(code==='email_address_not_authorized'||/Email address not authorized/i.test(text))return'O envio de confirmação ainda não está liberado para este endereço. A administração precisa configurar o serviço de e-mail do cadastro.';
+  if(code==='over_email_send_rate_limit'||code==='over_request_rate_limit')return'Limite de tentativas atingido. Aguarde alguns minutos antes de tentar novamente.';
+  if(code==='signup_disabled')return'O cadastro de novas contas está desativado. Entre em contato com a administração.';
+  if(code==='user_already_exists'||code==='email_exists')return'Não foi possível concluir esse cadastro. Se já tiver conta, use “Entrar”.';
+  if(code==='weak_password')return'Escolha uma senha mais forte, com pelo menos 10 caracteres.';
   if(code==='conflict')return'Este projeto foi alterado em outro acesso. Abra a versão atual ou use “Salvar como” para preservar sua cópia.';
   if(/fetch|network|Failed to load|timeout/i.test(text))return'Sem conexão com o armazenamento. Suas alterações continuam neste navegador. Tente novamente quando a conexão voltar.';
   if(code==='PGRST301'||code==='42501'||/JWT.*expired/i.test(text))return'Sua sessão expirou ou não tem acesso ao projeto. Entre novamente.';
@@ -1612,7 +1722,10 @@ setupLavanderiaReview();lavSetupMotionResolution();
   if(!data?.length)throw Object.assign(new Error('Projeto atualizado em outro acesso.'),{code:'conflict'});
   const row=data[0];bound={id:row.id,name:row.name,revision:row.revision,userId:owner};savedSnapshot=snapshot;localDirty=stateJSON()!==snapshot;remember();status();message(localDirty?'Versão salva. Há alterações mais recentes neste navegador; clique em “Salvar online” novamente.':'Projeto salvo na conta com todas as cenas.');await list();
  }
- function openDialog(){const d=$('regieCloudDialog');if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');run(async()=>{await connect();if(session)await list()})}
+ function closeDialog(){const d=$('regieCloudDialog');if(typeof d.close==='function')d.close();else d.removeAttribute('open');hidePassword()}
+ function hidePassword(){$('regieCloudPassword').value='';$('regieCloudPassword').type='password';$('regieCloudPasswordToggle').textContent='Mostrar';$('regieCloudPasswordToggle').setAttribute('aria-label','Mostrar senha');$('regieCloudPasswordToggle').setAttribute('aria-pressed','false')}
+ function setAuthMode(mode){authMode=mode;hidePassword();$('regieLegalAccept').checked=false;message('');status();$('regieCloudEmail').focus()}
+ function openDialog(){const d=$('regieCloudDialog');if(!d.open){if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','')}run(async()=>{await connect();if(session)await list()})}
  const baseSave=saveState;
  saveState=function(){baseSave();const now=lastSnapshot||stateJSON();if(now!==workingSnapshot){workingSnapshot=now;const wasDirty=localDirty;localDirty=bound?now!==savedSnapshot:true;if(localDirty!==wasDirty)status()}};
  // Export copies must never contain the signed-in account, project list, or dialog values.
@@ -1626,16 +1739,43 @@ setupLavanderiaReview();lavSetupMotionResolution();
   doc.getElementById('regieCloudMessage').textContent='';doc.getElementById('regieCloudStatus').textContent='Salvo neste navegador';
   doc.getElementById('regieCloudButton').textContent='Entrar / Meus projetos';
   doc.getElementById('regieCloudProjects').hidden=true;doc.getElementById('regieCloudLogin').hidden=false;
+  doc.getElementById('regieCloudDialog').dataset.view='login';doc.getElementById('regieCloudTitle').textContent='Bem-vindo de volta.';
+  doc.getElementById('regieLegalDialog').removeAttribute('open');doc.getElementById('regieLegalBody').textContent='';
+  doc.getElementById('regieLegalAccept').checked=false;doc.getElementById('regieLegalAccept').removeAttribute('checked');doc.getElementById('regieLegalAccept').required=false;
+  doc.getElementById('regieSignupFields').hidden=true;doc.getElementById('regieCloudLoginSubmit').textContent='Entrar no estúdio';doc.getElementById('regieAuthSwitchHint').textContent='Ainda não tem conta?';doc.getElementById('regieAuthSwitch').textContent='Criar conta';
+  doc.getElementById('regieCloudPassword').minLength=0;doc.getElementById('regieCloudPassword').autocomplete='current-password';doc.getElementById('regieCloudPassword').removeAttribute('aria-describedby');
+  doc.getElementById('regieCloudPassword').type='password';doc.getElementById('regieCloudPasswordToggle').textContent='Mostrar';doc.getElementById('regieCloudPasswordToggle').setAttribute('aria-label','Mostrar senha');doc.getElementById('regieCloudPasswordToggle').setAttribute('aria-pressed','false');
   result.html='<!doctype html>\n'+doc.documentElement.outerHTML;return result;
  };
  $('regieCloudButton').onclick=openDialog;
- $('regieCloudClose').onclick=()=>{const d=$('regieCloudDialog');if(typeof d.close==='function')d.close();else d.removeAttribute('open');$('regieCloudPassword').value=''};
- $('regieCloudDialog').addEventListener('close',()=>{$('regieCloudPassword').value=''});
- $('regieCloudLogin').onsubmit=event=>{event.preventDefault();run(async()=>{await connect();const password=$('regieCloudPassword').value;$('regieCloudPassword').value='';const {data,error}=await client.auth.signInWithPassword({email:$('regieCloudEmail').value.trim(),password});if(error)throw error;applySession(data.session);message('Conta conectada.');await list()})};
+ $('regieCloudClose').onclick=closeDialog;
+ $('regieCloudDialog').addEventListener('close',hidePassword);
+ $('regieCloudPasswordToggle').onclick=()=>{const show=$('regieCloudPassword').type==='password';$('regieCloudPassword').type=show?'text':'password';$('regieCloudPasswordToggle').textContent=show?'Ocultar':'Mostrar';$('regieCloudPasswordToggle').setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');$('regieCloudPasswordToggle').setAttribute('aria-pressed',String(show))};
+ $('regieAuthSwitch').onclick=()=>setAuthMode(authMode==='signup'?'login':'signup');
+ document.querySelectorAll('[data-regie-legal]').forEach(button=>button.addEventListener('click',()=>{const kind=button.dataset.regieLegal;$('regieLegalTitle').textContent=kind==='terms'?'Termos de Uso':'Política de Privacidade';$('regieLegalBody').textContent=LEGAL[kind];const d=$('regieLegalDialog');if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');d.scrollTop=0}));
+ $('regieLegalClose').onclick=()=>{const d=$('regieLegalDialog');if(typeof d.close==='function')d.close();else d.removeAttribute('open')};
+ $('regieCloudLogin').onsubmit=event=>{event.preventDefault();
+  const signup=authMode==='signup',email=$('regieCloudEmail').value.trim(),password=$('regieCloudPassword').value;
+  if(signup&&!$('regieLegalAccept').checked){message('Leia e aceite os Termos de Uso e a Política de Privacidade para criar sua conta.',true);$('regieLegalAccept').focus();return}
+  if(signup&&password.length<10){message('Use pelo menos 10 caracteres na senha.',true);$('regieCloudPassword').focus();return}
+  run(async()=>{await connect();hidePassword();
+   if(signup){
+    const options={data:{regie_legal_acceptance:{version:LEGAL.version,terms:true,privacy:true}}};
+    if(window.location.protocol==='https:')options.emailRedirectTo=window.location.origin+window.location.pathname;
+    const {data,error}=await client.auth.signUp({email,password,options});if(error)throw error;
+    $('regieLegalAccept').checked=false;
+    if(data.session){applySession(data.session);closeDialog()}
+    else{setAuthMode('login');message('Confira seu e-mail para confirmar o cadastro. Depois, volte aqui e entre com sua senha. Se já tiver conta, use “Entrar no estúdio”.')}
+   }else{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;applySession(data.session);message('Conta conectada.');closeDialog()}
+  })
+ };
  $('regieCloudSave').onclick=()=>run(()=>save());$('regieCloudSaveAs').onclick=()=>run(()=>save(true));
  $('regieCloudRefresh').onclick=()=>run(list);
  $('regieCloudSignOut').onclick=()=>run(async()=>{const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;applySession(null);$('regieCloudEmail').value='';message('Você saiu da conta. As cenas continuam neste navegador.')});
  status();
+ // Show the real editor behind the login; an existing session returns directly to the map.
+ function startLogin(){const d=$('regieCloudDialog');if(!d.open){if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','')}run(async()=>{await connect();if(session)closeDialog()})}
+ window.addEventListener('load',startLogin,{once:true});
 })();
 
 
