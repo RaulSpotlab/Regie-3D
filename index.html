@@ -167,6 +167,12 @@
 #regieLegalDialog .legal-draft{padding:12px;border:1px solid #ffdb8c44;border-radius:8px;color:#f4d59a;font-size:12px;line-height:1.6;margin:0 0 20px}
 #regieLegalBody{white-space:pre-wrap;font-size:13px;color:#d6e1da;line-height:1.8;overflow-wrap:anywhere}
 @media print{#regieLegalDialog{display:none!important}}
+
+#regieTravelling{border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:8px 12px;border-radius:9px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;min-height:36px}
+#regieTravelling:hover{background:var(--accent2)}
+#regieTravelling[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+#regieTravelling:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+@media print{#regieTravelling{display:none!important}}
 </style>
 </head>
 <body>
@@ -220,7 +226,7 @@
   <div class="toolbar">
     <div class="scenes" id="scenes" aria-label="Cenários"></div>
     <div class="scene-manage" aria-label="Gerenciar cenários"><button id="undo" type="button" disabled="">↶ Desfazer</button><button id="blackout" class="blackout" type="button" aria-pressed="false">◐ Apagar todas</button><button id="showAllObjects" type="button" disabled="" title="Restaurar todos os itens ocultos ou em 5% nesta cena">Mostrar todos</button><button id="shadows" type="button" class="" aria-pressed="false">Sombras · off</button><button id="beams" type="button" class="active" aria-pressed="true">Feixes · on</button><button id="newScene" type="button">+ Criar cena</button><button id="renameScene" type="button">✎ Renomear</button><button id="deleteScene" class="delete-scene" type="button">Excluir cena</button></div>
-    <select class="view-select" id="view" aria-label="Vista"><option value="iso">Isométrica</option><option value="top">Superior · Y zero em cima</option><option value="door">Frontal · Y zero</option><option value="ac">Frontal · Y máxima</option><option value="side">Lateral transversal</option></select>
+    <button type="button" id="regieTravelling" aria-pressed="false" title="Movimento automático do mapa">▶ Travelling</button><select class="view-select" id="view" aria-label="Vista"><option value="iso">Isométrica</option><option value="top">Superior · Y zero em cima</option><option value="door">Frontal · Y zero</option><option value="ac">Frontal · Y máxima</option><option value="side">Lateral transversal</option></select>
   </div>
   <div class="hint"><strong>ESTÚDIO MODULAR</strong> · Ctrl/Cmd + arrastar move objetos · arrastar vazio gira o mapa</div>
 </section>
@@ -1776,6 +1782,50 @@ setupLavanderiaReview();lavSetupMotionResolution();
  // Show the real editor behind the login; an existing session returns directly to the map.
  function startLogin(){const d=$('regieCloudDialog');if(!d.open){if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','')}run(async()=>{await connect();if(session)closeDialog()})}
  window.addEventListener('load',startLogin,{once:true});
+})();
+
+// Automatic overview movement; view-only, no project writes or geometry changes.
+(()=>{
+ const button=document.getElementById('regieTravelling');if(!button)return;
+ let running=false,animation=0,start=0,base=null;
+ const label=()=>{button.textContent=running?'Pausar travelling':'▶ Travelling';button.setAttribute('aria-pressed',String(running));button.title=running?'Pausar o movimento automático · Esc':'Giro automático com variação suave de inclinação e aproximação'};
+ function stop(){
+  if(!running)return;
+  running=false;cancelAnimationFrame(animation);animation=0;clearTimeout(lavMotionTimer);lavMotionActive=false;label();requestDraw();
+ }
+ function tick(time){
+  if(!running)return;
+  if(document.hidden||scene!==base.scene||captureSize){stop();return}
+  if(!start)start=time;
+  const seconds=(time-start)/1000,phase=seconds*Math.PI*2/24;
+  // Ease into the orbit, with continuous velocity after the first second.
+  const orbitSeconds=seconds<1?seconds*seconds/2:seconds-.5;
+  yaw=base.yaw+orbitSeconds*Math.PI*2/24;
+  pitch=Math.max(.08,Math.min(1.56,base.pitch+.10*Math.sin(phase)));
+  zoom=base.zoom*(1+.075*Math.sin(phase*.5));
+  lavMotionActive=true;
+  if(frameRequest){cancelAnimationFrame(frameRequest);frameRequest=0}
+  draw();animation=requestAnimationFrame(tick);
+ }
+ function play(){
+  if(running){stop();return}
+  base={scene,yaw,pitch,zoom};start=0;running=true;
+  clearTimeout(lavMotionTimer);lavMotionActive=true;label();animation=requestAnimationFrame(tick);
+ }
+ button.onclick=play;
+ const manual=event=>{if(!button.contains(event.target))stop()};
+ canvas.addEventListener('pointerdown',stop,{capture:true,passive:true});
+ canvas.addEventListener('wheel',stop,{capture:true,passive:true});
+ document.addEventListener('pointerdown',event=>{if(event.target.closest('button,input,select,dialog'))manual(event)},{capture:true,passive:true});
+ document.addEventListener('click',event=>{if(event.target.closest('button,select'))manual(event)},true);
+ document.addEventListener('keydown',event=>{if(event.key==='Escape')stop()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+ window.addEventListener('blur',stop);window.addEventListener('resize',stop);window.addEventListener('beforeprint',stop);
+ const activate=activateScene;activateScene=function(name){stop();return activate(name)};
+ const restore=restoreSnapshot;restoreSnapshot=function(json){stop();return restore(json)};
+ const view=setView;setView=function(name){stop();return view(name)};
+ const share=buildShareableHTML;buildShareableHTML=function(options){stop();return share(options)};
+ label();
 })();
 
 
