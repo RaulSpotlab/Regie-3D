@@ -450,7 +450,20 @@ function creator(f){
 }
 function labelSelected(f,q){}
 function consolePiece(f){prepare(f);const x=f.x,y=f.y,a=f.a*Math.PI/180,q=project({x,y,z:(f.baseZ||0)+f.h});drawConsoleAt(x,y,a,selected===f,f.w,f.d,f.h,f.baseZ||0);hits.push({f,x:q.x,y:q.y});if(selected===f)labelSelected(f,q)}
-function cameraPiece(f){prepare(f);const t=TYPES[f.type],a=f.a*Math.PI/180,z=Math.max(.45,Math.min(dims.h-.15,f.z)),body=lightReact(objectMaterial(f,'#27353c'),{x:f.x,y:f.y,z}),stroke=selected===f?t.color:'#607680',head={x:f.x,y:f.y,z};if(f.type==='cameraPedestal'){cuboid(f.x,f.y,.03,.62,.72,.14,a,body,stroke);cuboid(f.x,f.y,.17,.16,.16,z-.32,a,body,stroke);const neck=offsetPoint(head,a,-.12,0,-.24);cuboid(neck.x,neck.y,neck.z,.42,.34,.28,a,body,stroke)}else{const hub={x:f.x,y:f.y,z:z*.55};[-.25,0,.25].forEach((side,i)=>{const foot=offsetPoint({x:f.x,y:f.y,z:0},a,i===1?.28:-.18,side,0);line(hub,foot,stroke,3)});line(hub,head,stroke,3);const neck=offsetPoint(head,a,-.10,0,-.22);cuboid(neck.x,neck.y,neck.z,.42,.32,.27,a,body,stroke)}const lens=offsetPoint(head,a,.16,0,-.18);cuboid(lens.x,lens.y,lens.z,.18,.19,.18,a,lightReact('#496b7a',lens),stroke);const q=project({x:f.x,y:f.y,z:z-.12});hits.push({f,x:q.x,y:q.y})}
+function drawCameraTeleprompter(f,head,a){
+ if(f.cameraTeleprompter!==true)return;
+ const point=(x,y,z)=>offsetPoint(head,a,x,y,z),stroke=selected===f?getCSS('--cyan'):'#607680';
+ const base=point(.40,0,-.39);cuboid(base.x,base.y,base.z,.55,.49,.035,a,'#202a2e',stroke);
+ const screen=point(.42,0,-.352);cuboid(screen.x,screen.y,screen.z,.38,.41,.012,a,'#28434d',stroke);
+ const rear=[point(.17,-.12,-.27),point(.17,.12,-.27),point(.17,.12,.015),point(.17,-.12,.015)],front=[point(.50,-.26,-.32),point(.50,.26,-.32),point(.60,.26,.13),point(.60,-.26,.13)];
+ const faces=[];for(const [i,j]of [[0,3],[3,2],[2,1]])faces.push({points:[rear[i],rear[j],front[j],front[i]],color:i===3?'#27343a':'#182227'});
+ faces.push({points:[point(.29,-.25,-.33),point(.29,.25,-.33),point(.61,.25,.10),point(.61,-.25,.10)],color:colorAlpha('#8fb9c8',.42)});
+ faces.sort((x,y)=>x.points.reduce((n,p)=>n+project(p).depth,0)/x.points.length-y.points.reduce((n,p)=>n+project(p).depth,0)/y.points.length);
+ for(const face of faces)poly(face.points,face.color,stroke,.7);
+ for(let i=0;i<3;i++)line(point(.30+i*.07,-.13,-.337),point(.30+i*.07,.13,-.337),'#bfcecf',1);
+}
+
+function cameraPiece(f){prepare(f);const t=TYPES[f.type],a=f.a*Math.PI/180,z=Math.max(.45,Math.min(dims.h-.15,f.z)),body=lightReact(objectMaterial(f,'#27353c'),{x:f.x,y:f.y,z}),stroke=selected===f?t.color:'#607680',head={x:f.x,y:f.y,z};if(f.type==='cameraPedestal'){cuboid(f.x,f.y,.03,.62,.72,.14,a,body,stroke);cuboid(f.x,f.y,.17,.16,.16,z-.32,a,body,stroke);const neck=offsetPoint(head,a,-.12,0,-.24);cuboid(neck.x,neck.y,neck.z,.42,.34,.28,a,body,stroke)}else{const hub={x:f.x,y:f.y,z:z*.55};[-.25,0,.25].forEach((side,i)=>{const foot=offsetPoint({x:f.x,y:f.y,z:0},a,i===1?.28:-.18,side,0);line(hub,foot,stroke,3)});line(hub,head,stroke,3);const neck=offsetPoint(head,a,-.10,0,-.22);cuboid(neck.x,neck.y,neck.z,.42,.32,.27,a,body,stroke)}const lens=offsetPoint(head,a,.16,0,-.18);cuboid(lens.x,lens.y,lens.z,.18,.19,.18,a,lightReact('#496b7a',lens),stroke);drawCameraTeleprompter(f,head,a);const q=project({x:f.x,y:f.y,z:z-.12});hits.push({f,x:q.x,y:q.y})}
 function localPoint(f,lx,ly,z){const a=f.a*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);return{x:f.x+lx*ca-ly*sa,y:f.y+lx*sa+ly*ca,z:(f.baseZ||0)+z}}
 function scenicHit(f,z){const q=project({x:f.x,y:f.y,z:(f.baseZ||0)+z});hits.push({f,x:q.x,y:q.y});if(selected===f)labelSelected(f,q)}
 function drawInvestigationBoard(f){const bz=f.baseZ||0,panels=5,pw=f.w/panels,fold=[-.18,.10,-.08,.12,-.18],paper=['#e8e1d5','#d8e2e8','#ece6dc','#d6dde0'];for(let i=0;i<panels;i++){const lx=-f.w/2+pw*(i+.5),p=localPoint(f,lx,0,.12),a=f.a*Math.PI/180+fold[i],wood=lightReact(objectMaterial(f,'#aa7f5b'),{x:p.x,y:p.y,z:bz+f.h*.55});cuboid(p.x,p.y,p.z,pw*.98,Math.max(.045,f.d*.12),f.h,a,wood,selected===f?'#f0c89e':getCSS('--line'));const ca=Math.cos(a),sa=Math.sin(a);for(let r=0;r<3;r++){const ox=(r%2?-.12:.10)*pw,oz=bz+.43+r*.45,ww=pw*(r===1?.50:.36),hh=.27,front=Math.max(.032,f.d*.07);const c={x:p.x+ox*ca-front*sa,y:p.y+ox*sa+front*ca};poly([{x:c.x-ww/2*ca,y:c.y-ww/2*sa,z:oz},{x:c.x+ww/2*ca,y:c.y+ww/2*sa,z:oz},{x:c.x+ww/2*ca,y:c.y+ww/2*sa,z:oz+hh},{x:c.x-ww/2*ca,y:c.y-ww/2*sa,z:oz+hh}],lightReact(paper[(i+r)%paper.length],{x:c.x,y:c.y,z:oz+hh/2}),colorAlpha('#6e5140',.3))}}scenicHit(f,f.h*.55)}
@@ -559,6 +572,7 @@ function selectFixture(f){
  <div class="control wide"><label for="camera-lens">Lente / distância focal em uso</label><input id="camera-lens" type="text" maxlength="80" value="${esc(f.cameraLens||'')}" placeholder="24–70 mm (70 mm)"></div>
  <div class="control"><label for="camera-fps">FPS</label><input id="camera-fps" type="number" min="1" max="240" step="0.001" value="${esc(f.cameraFps??'')}" placeholder="30"></div>
  <div class="control"><label for="camera-hood">Parasol</label><select id="camera-hood"><option value="" ${!f.cameraHood?'selected':''}>Não informado</option><option value="sim" ${f.cameraHood==='sim'?'selected':''}>Sim</option><option value="não" ${f.cameraHood==='não'?'selected':''}>Não</option></select></div>
+ <div class="control"><label for="camera-teleprompter">Teleprompter</label><select id="camera-teleprompter"><option value="false" ${f.cameraTeleprompter!==true?'selected':''}>Não</option><option value="true" ${f.cameraTeleprompter===true?'selected':''}>Sim</option></select></div>
  <div class="control wide"><label for="camera-height-cm">Altura até o ballhead (cm)</label><input id="camera-height-cm" type="number" min="45" max="250" step="1" value="${Math.round(f.z*100)}"><p class="field-hint">Atualiza a altura do tripé na cena e o controle em metros.</p></div>
  ${cameraExtendedControls(f)}
  </div></details>`:'';
@@ -580,6 +594,7 @@ function selectFixture(f){
  keys.forEach(key=>{const number=document.querySelector('#ctl-num-'+key),range=document.querySelector('#ctl-'+key);if(number)number.onchange=()=>{const value=Number(number.value);if(!Number.isFinite(value)||number.value===''){number.value=f[key];return}range.value=Math.max(+range.min,Math.min(+range.max,value));range.dispatchEvent(new Event('input',{bubbles:true}));number.value=f[key]}});
  if(isPerson)document.querySelector('#ctl-pose').onchange=e=>{f.pose=+e.target.value;resolveContact(f);saveState();draw()};
  if(isCamera){
+  document.querySelector('#camera-teleprompter').onchange=event=>{f.cameraTeleprompter=event.target.value==='true';saveState();draw()};
   const fields={name:'cameraName',subject:'cameraSubject',shot:'cameraShot',aperture:'cameraAperture','dynamic-range':'cameraDynamicRange',lens:'cameraLens',fps:'cameraFps',hood:'cameraHood'};
   Object.entries(fields).forEach(([id,key])=>{document.querySelector('#camera-'+id).oninput=e=>{f[key]=id==='fps'?(e.target.value===''?'':Math.max(1,Math.min(240,Number(e.target.value)||1))):e.target.value;saveState();if(id==='name')renderSceneItemList()}});
   for(const [id,label,key,type]of CAMERA_EXTRA_FIELDS){const input=document.querySelector('#camera-'+id);input.oninput=()=>{if(type==='number'&&input.value!==''&&!Number.isFinite(Number(input.value)))return;f[key]=type==='number'&&input.value!==''?Number(input.value):input.value;saveState()};}
@@ -1339,7 +1354,7 @@ function diamondProject(){
   if(person)c.character={statureM:f.stature||1.78,poseId:'regie.legacy.pose.'+(f.pose||0)};
   if(light){const lamp=f.type==='floorLamp',mode=lamp?'cct':f.colorMode==='kelvin'?'cct':'rgb';c.light={enabled:lamp?f.lampOn!==false:f.enabled!==false,blackoutBypass:f.blackoutBypass===true,dimmerPercent:lamp?100:f.intensity??75,emission:mode==='cct'?{mode,cctK:lamp?2700:f.kelvin||3200}:{mode,rgbHex:f.lightColor||'#ffffff'},aim:{panDeg:0,tiltDeg:lamp?0:f.tilt??-55},emitterOffsetM:{x:0,y:0,z:lamp?(f.h||t.h||1.52)*.82:0},beam:{profile:['ribalta','ledStrip'].includes(f.type)?'linear':['arara7','arara14','amaranMC'].includes(f.type)?'panel':'cone',horizontalAngleDeg:f.beam||t.beam||60,verticalAngleDeg:f.beam||t.beam||60,rangeM:lamp?.5:f.throw||4,softnessPercent:f.softness??t.softness??50,falloff:'inverse_square_approx'},patch:{universe:null,address:Number(f.dmxChannel)||null,footprint:null,consolePage:f.consolePage||null}};if(!lamp)e.extensions['regie.lightModifier']={softbox:{enabled:f.softbox===true,representation:'generic'}};if(f._rgbColor)c.light.lastRgbHex=f._rgbColor;}
   if(cam){const lens=String(f.cameraLens||''),numbers=lens.match(/\d+(?:\.\d+)?/g)?.map(Number)||[],ap=String(f.cameraAperture||'').match(/\d+(?:[.,]\d+)?/);c.camera={name:f.cameraName||f.id,subject:f.cameraSubject||null,shot:f.cameraShot||null,apertureFNumber:ap?Number(ap[0].replace(',','.')):null,apertureNotes:f.cameraAperture||null,dynamicRangeStops:null,dynamicRangeNotes:f.cameraDynamicRange||null,lens:{label:lens||null,minFocalMm:numbers.length>=2?numbers[0]:null,maxFocalMm:numbers.length>=2?numbers[1]:null,focalMm:numbers.length>=3?numbers[2]:numbers.length===1?numbers[0]:null},fps:Number(f.cameraFps)||null,lensHood:f.cameraHood==='sim'?true:f.cameraHood==='não'||f.cameraHood==='nao'?false:null,heightReference:'ballhead'}}
-  if(cam)e.extensions['regie.camera']={shutterAngleDeg:f.cameraShutterAngle,iso:f.cameraISO,whiteBalanceK:f.cameraWB,tint:f.cameraTint,codec:{family:f.cameraCodec,profile:f.cameraCodecProfile,resolution:f.cameraResolution,mode:f.cameraVideoMode,dynamicRange:f.cameraDynamicRange,sensorFormat:f.cameraSensorFormat,preferredMedia:f.cameraPreferredMedia}};
+  if(cam)e.extensions['regie.camera']={teleprompter:{enabled:f.cameraTeleprompter===true,representation:'generic'},shutterAngleDeg:f.cameraShutterAngle,iso:f.cameraISO,whiteBalanceK:f.cameraWB,tint:f.cameraTint,codec:{family:f.cameraCodec,profile:f.cameraCodecProfile,resolution:f.cameraResolution,mode:f.cameraVideoMode,dynamicRange:f.cameraDynamicRange,sensorFormat:f.cameraSensorFormat,preferredMedia:f.cameraPreferredMedia}};
   return e;
  }
  const shared=Object.fromEntries(fixed.map(f=>[entityId(f,sid),convert(f,sid,fixed)]));
@@ -1599,7 +1614,7 @@ function lavDrawMesh(f){
 }
 
 const CAMERA_PRESET_DEFAULTS={cameraFps:30,cameraShutterAngle:120,cameraAperture:'4.0f',cameraISO:400,cameraWB:5600,cameraTint:10,cameraCodec:'ProRes',cameraCodecProfile:'LT',cameraResolution:'Ultra HD',cameraVideoMode:'Vídeo',cameraDynamicRange:'Vídeo',cameraSensorFormat:'6K',cameraPreferredMedia:'USB-C'};
-function applyCameraPreset(f,force=false){for(const [key,value]of Object.entries(CAMERA_PRESET_DEFAULTS))if(force||f[key]==null)f[key]=value;return f}
+function applyCameraPreset(f,force=false){for(const [key,value]of Object.entries(CAMERA_PRESET_DEFAULTS))if(force||f[key]==null)f[key]=value;if(f.cameraTeleprompter==null)f.cameraTeleprompter=false;return f}
 const CAMERA_EXTRA_FIELDS=[['shutter','Obturador (°)','cameraShutterAngle','number'],['iso','ISO','cameraISO','number'],['wb','WB (K)','cameraWB','number'],['tint','Tom','cameraTint','number'],['codec','Codec','cameraCodec','text'],['codec-profile','Perfil do codec','cameraCodecProfile','text'],['resolution','Resolução de gravação','cameraResolution','text'],['video-mode','Modo','cameraVideoMode','text'],['dynamic-range','Faixa dinâmica','cameraDynamicRange','text'],['sensor-format','Formato / sensor','cameraSensorFormat','text'],['preferred-media','Mídia preferencial','cameraPreferredMedia','text']];
 function cameraExtendedControls(f){
  const field=([id,label,key,type])=>`<div class="control"><label for="camera-${id}">${label}</label><input id="camera-${id}" type="${type}" ${type==='number'?'step="any"':'maxlength="80"'} value="${esc(f[key]??'')}"></div>`;
@@ -1614,7 +1629,7 @@ function cameraSettingsRows(f){return[
  [['Resolução de gravação',f.cameraResolution],['Modo',f.cameraVideoMode]],
  [['Faixa dinâmica',f.cameraDynamicRange],['Formato / sensor',f.cameraSensorFormat]],
  [['Mídia preferencial',f.cameraPreferredMedia],['Parasol',f.cameraHood]],
- [['Altura até o ballhead',Math.round(f.z*100)+' cm']]
+ [['Teleprompter',f.cameraTeleprompter===true?'Sim':'Não'],['Altura até o ballhead',Math.round(f.z*100)+' cm']]
 ]}
 const STUDIO_PRESET_REVISION='lav-pop-camera-20261208-v1';
 let appliedPresetRevision=STUDIO_PRESET_REVISION;
