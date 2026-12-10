@@ -424,7 +424,7 @@ function mcControlSummary(f){
  return f.colorMode==='kelvin'?`CCT · ${f.kelvin} K · INT ${display(f.intensity)}%`:`HSI · HUE ${display(f.hsiHue)}° · INT ${display(f.intensity)}% · SAT ${display(f.hsiSaturation)}%`;
 }
 
-function serviceLightLevel(){return renderOptions.serviceLight===false?0:(renderOptions.ambientLevel??.42)}
+function serviceLightLevel(){const indirect=.18;return renderOptions.serviceLight===false?indirect:Math.max(indirect,renderOptions.ambientLevel??.42)}
 function ledStripLimit(f){return Math.max(.2,Math.min(12,(f.mount==='grid'?dims.gh:dims.h)-.1))}
 function lightOrigin(f){
  const p={x:f.x,y:f.y,z:f.z};
@@ -497,7 +497,7 @@ function paintStudioMesh(cached){
  if(key==null||cached.colorKey!==key){
   const palette=new Map();
   for(const face of cached.faces){
-   if(!palette.has(face.base)){let rgb=rgbOf(lightReact(face.base,cached.anchor));if(cached.character){const raw=rgbOf(face.base);rgb=rgb.map((v,i)=>.65*v+.35*raw[i])}palette.set(face.base,rgb)}
+   if(!palette.has(face.base)){const rgb=rgbOf(lightReact(face.base,cached.anchor));palette.set(face.base,rgb)}
    face.color='rgb('+palette.get(face.base).map(v=>Math.min(255,Math.round(v*face.shade))).join(',')+')';
   }
   cached.colorKey=key;
@@ -1153,9 +1153,15 @@ function lightVisibility(source,point,receiver){
  return 1;
 }
 function lightReact(base,point){
- const br=rgbOf(base),out=br.map(v=>v*serviceLightLevel()),sources=renderFrame?.sources||[...fixed,...scenarios[scene]].map(lightSource).filter(Boolean);
- for(const s of sources){const p=lightPowerAt(s,point)*lightVisibility(s,point,activeRenderObject);if(p<=0)continue;for(let i=0;i<3;i++)out[i]+=s.rgb[i]*p*.72+br[i]*p*.16}
- return `rgb(${out.map(v=>Math.round(Math.min(255,v))).join(',')})`;
+ const material=rgbOf(base),out=material.map(v=>v*serviceLightLevel()),sources=renderFrame?.sources||[...fixed,...scenarios[scene]].map(lightSource).filter(Boolean);
+ for(const source of sources){
+  const power=lightPowerAt(source,point)*lightVisibility(source,point,activeRenderObject);if(power<=0)continue;
+  const diffuse=(source.rgb[0]+source.rgb[1]+source.rgb[2])/(255*3);
+  for(let i=0;i<3;i++)out[i]+=material[i]*power*(source.rgb[i]/255*1.12+diffuse*.08);
+ }
+ // Compress highlights together, preserving material hue instead of clipping channels separately.
+ const peak=Math.max(...out),scale=peak>255?255/peak:1;
+ return `rgb(${out.map(v=>Math.round(Math.max(0,v*scale))).join(',')})`;
 }
 function rgbOf(color){
  if(typeof color!=='string')return[128,128,128];
@@ -1701,12 +1707,22 @@ const scenicImageCache=new Map(),scenicTintCache=new WeakMap();
 SUPPORT_TYPES.add('customScenic');
 function scenicImage(data){let image=scenicImageCache.get(data);if(!image){image=new Image();image.onload=()=>{draw();renderCustomPreview()};image.src=data;scenicImageCache.set(data,image)}return image}
 function customWorldPoint(f,v){return localPoint(f,v[0]*f.w,v[1]*f.d,v[2]*f.h)}
-function scenicImagePlane(f,image,depth,color){const points=[customWorldPoint(f,[-.5,depth,1]),customWorldPoint(f,[.5,depth,1]),customWorldPoint(f,[-.5,depth,0])].map(project);let source=image;if(color){let colors=scenicTintCache.get(image);if(!colors){colors=new Map();scenicTintCache.set(image,colors)}source=colors.get(color);if(!source){source=document.createElement('canvas');source.width=image.naturalWidth;source.height=image.naturalHeight;const c=source.getContext('2d');c.drawImage(image,0,0);c.globalCompositeOperation='source-in';c.fillStyle=color;c.fillRect(0,0,source.width,source.height);if(colors.size>=8)colors.clear();colors.set(color,source)}}const [a,b,c]=points;ctx.save();ctx.transform((b.x-a.x)/image.naturalWidth,(b.y-a.y)/image.naturalWidth,(c.x-a.x)/image.naturalHeight,(c.y-a.y)/image.naturalHeight,a.x,a.y);ctx.drawImage(source,0,0);ctx.restore()}
+const materialTextureCache=new WeakMap(),materialTextureLightCache=new WeakMap();
+function litMaterialTexture(image,point){
+ const lightingKey=studioLightingKey(),pointKey=[point.x,point.y,point.z,activeRenderObject?.id,studioMotionDetail()].join('|');let entries=materialTextureLightCache.get(image);if(!entries){entries=new Map();materialTextureLightCache.set(image,entries)}let lighting=entries.get(pointKey);if(!lighting||lighting.key!==lightingKey||lightingKey==null){let rgb=rgbOf(lightReact('#ffffff',point));if(studioMotionDetail())rgb=rgb.map(v=>Math.min(255,Math.round(v/8)*8));lighting={key:lightingKey,rgb};if(entries.size>=8)entries.clear();entries.set(pointKey,lighting)}const rgb=lighting.rgb;
+ const key=rgb.join(',');if(key==='255,255,255')return image;
+ let colors=materialTextureCache.get(image);if(!colors){colors=new Map();materialTextureCache.set(image,colors)}
+ if(colors.has(key))return colors.get(key);
+ const result=document.createElement('canvas');result.width=image.naturalWidth;result.height=image.naturalHeight;
+ const g=result.getContext('2d');g.drawImage(image,0,0);g.globalCompositeOperation='multiply';g.fillStyle='rgb('+key+')';g.fillRect(0,0,result.width,result.height);g.globalCompositeOperation='destination-in';g.drawImage(image,0,0);
+ if(colors.size>=4)colors.delete(colors.keys().next().value);colors.set(key,result);return result;
+}
+function scenicImagePlane(f,image,depth,color){const points=[customWorldPoint(f,[-.5,depth,1]),customWorldPoint(f,[.5,depth,1]),customWorldPoint(f,[-.5,depth,0])].map(project);let source=image;if(color){let colors=scenicTintCache.get(image);if(!colors){colors=new Map();scenicTintCache.set(image,colors)}source=colors.get(color);if(!source){source=document.createElement('canvas');source.width=image.naturalWidth;source.height=image.naturalHeight;const c=source.getContext('2d');c.drawImage(image,0,0);c.globalCompositeOperation='source-in';c.fillStyle=color;c.fillRect(0,0,source.width,source.height);if(colors.size>=8)colors.clear();colors.set(color,source)}}if(!color)source=litMaterialTexture(image,customWorldPoint(f,[0,depth,.5]));const [a,b,c]=points;ctx.save();ctx.transform((b.x-a.x)/image.naturalWidth,(b.y-a.y)/image.naturalWidth,(c.x-a.x)/image.naturalHeight,(c.y-a.y)/image.naturalHeight,a.x,a.y);ctx.drawImage(source,0,0);ctx.restore()}
 function drawCustomScenery(f){
  if(f.scenicModel?.kind==='mesh')return lavDrawMesh(f);
  const model=f.scenicModel;if(!model){scenicHit(f,f.h*.5);return}
  if(model.kind==='image'){const image=scenicImage(model.imageDataURL);if(image.complete&&image.naturalWidth){const count=Math.max(2,Math.min(9,Math.ceil(f.d*25))),planes=Array.from({length:count},(_,i)=>-.5+i/(count-1));planes.sort((a,b)=>project(customWorldPoint(f,[0,a,.5])).depth-project(customWorldPoint(f,[0,b,.5])).depth);for(let i=0;i<planes.length;i++)scenicImagePlane(f,image,planes[i],i===planes.length-1?null:lightReact(f.objectColor||'#748f87',customWorldPoint(f,[0,planes[i],.5])))}else cuboid(f.x,f.y,f.baseZ||0,f.w,f.d,f.h,f.a*Math.PI/180,'#9fbbb0')}
- else{const faces=scenicModelFaces(model).map(face=>({...face,world:face.points.map(v=>customWorldPoint(f,v))}));faces.sort((a,b)=>a.world.reduce((n,p)=>n+project(p).depth,0)/a.world.length-b.world.reduce((n,p)=>n+project(p).depth,0)/b.world.length);for(const face of faces){if(face.imageDataURL&&/^data:image\/(png|jpeg|webp);base64,/.test(face.imageDataURL)){const image=scenicImage(face.imageDataURL);if(image.complete&&image.naturalWidth){const [a,b,,c]=face.world.map(project);ctx.save();ctx.beginPath();face.world.map(project).forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.clip();ctx.transform((b.x-a.x)/image.naturalWidth,(b.y-a.y)/image.naturalWidth,(c.x-a.x)/image.naturalHeight,(c.y-a.y)/image.naturalHeight,a.x,a.y);ctx.drawImage(image,0,0);ctx.restore();continue}}const n=V.unit(V.cross(V.sub(face.world[1],face.world[0]),V.sub(face.world[2],face.world[0])));if(model.kind==='parts'&&V.dot(n,{x:Math.sin(yaw)*Math.cos(pitch),y:Math.cos(yaw)*Math.cos(pitch),z:Math.sin(pitch)})<-.00001)continue;const p=face.world.reduce((sum,p)=>V.add(sum,p),{x:0,y:0,z:0});const center=V.mul(p,1/face.world.length),color=lightReact(face.color||f.objectColor||'#b5c5c1',center),rgb=rgbOf(color),shade=.72+.25*Math.abs(V.dot(n,V.unit({x:-.42,y:-.6,z:.7})));poly(face.world,'rgb('+rgb.map(v=>Math.round(v*shade)).join(',')+')',selected===f?colorAlpha(getCSS('--cyan'),.65):colorAlpha(getCSS('--line'),.65))}}
+ else{const faces=scenicModelFaces(model).map(face=>({...face,world:face.points.map(v=>customWorldPoint(f,v))}));faces.sort((a,b)=>a.world.reduce((n,p)=>n+project(p).depth,0)/a.world.length-b.world.reduce((n,p)=>n+project(p).depth,0)/b.world.length);for(const face of faces){if(face.imageDataURL&&/^data:image\/(png|jpeg|webp);base64,/.test(face.imageDataURL)){const image=scenicImage(face.imageDataURL);if(image.complete&&image.naturalWidth){const [a,b,,c]=face.world.map(project);ctx.save();ctx.beginPath();face.world.map(project).forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.clip();ctx.transform((b.x-a.x)/image.naturalWidth,(b.y-a.y)/image.naturalWidth,(c.x-a.x)/image.naturalHeight,(c.y-a.y)/image.naturalHeight,a.x,a.y);ctx.drawImage(litMaterialTexture(image,V.mul(face.world.reduce((sum,p)=>V.add(sum,p),{x:0,y:0,z:0}),1/face.world.length)),0,0);ctx.restore();continue}}const n=V.unit(V.cross(V.sub(face.world[1],face.world[0]),V.sub(face.world[2],face.world[0])));if(model.kind==='parts'&&V.dot(n,{x:Math.sin(yaw)*Math.cos(pitch),y:Math.cos(yaw)*Math.cos(pitch),z:Math.sin(pitch)})<-.00001)continue;const p=face.world.reduce((sum,p)=>V.add(sum,p),{x:0,y:0,z:0});const center=V.mul(p,1/face.world.length),color=lightReact(face.color||f.objectColor||'#b5c5c1',center),rgb=rgbOf(color),shade=.72+.25*Math.abs(V.dot(n,V.unit({x:-.42,y:-.6,z:.7})));poly(face.world,'rgb('+rgb.map(v=>Math.round(v*shade)).join(',')+')',selected===f?colorAlpha(getCSS('--cyan'),.65):colorAlpha(getCSS('--line'),.65))}}
  scenicHit(f,f.h*.5);
 }
 const originalScenicPiece=scenicPiece;
@@ -1890,7 +1906,7 @@ function lavDrawMesh(f){
   const ids=face.ids;
   if(face.image&&/^data:image\/(png|jpeg|webp);base64,/.test(face.image)){
    const image=scenicImage(face.image);
-   if(image.complete&&image.naturalWidth){const a=projected[ids[0]],b=projected[ids[1]],c=projected[ids[3]];ctx.save();ctx.beginPath();ids.forEach((id,i)=>{const q=projected[id];i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});ctx.closePath();ctx.clip();ctx.transform((b.x-a.x)/image.naturalWidth,(b.y-a.y)/image.naturalWidth,(c.x-a.x)/image.naturalHeight,(c.y-a.y)/image.naturalHeight,a.x,a.y);ctx.drawImage(image,0,0);ctx.restore();continue}
+   if(image.complete&&image.naturalWidth){const a=projected[ids[0]],b=projected[ids[1]],c=projected[ids[3]];ctx.save();ctx.beginPath();ids.forEach((id,i)=>{const q=projected[id];i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});ctx.closePath();ctx.clip();ctx.transform((b.x-a.x)/image.naturalWidth,(b.y-a.y)/image.naturalWidth,(c.x-a.x)/image.naturalHeight,(c.y-a.y)/image.naturalHeight,a.x,a.y);ctx.drawImage(litMaterialTexture(image,face.center),0,0);ctx.restore();continue}
   }
   ctx.beginPath();ids.forEach((id,i)=>{const q=projected[id];i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});ctx.closePath();ctx.fillStyle=face.color;ctx.fill();if(renderOptions.shadows)surfaceShadows(face.points);if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}
  }
