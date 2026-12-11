@@ -1933,12 +1933,14 @@ function cameraFocalLength(f){const explicit=Number(f.cameraFocalMm);if(Number.i
 function cameraSensorWidth(f){return f.cameraPreviewSensor==='fullframe'?36:23.10}
 function cameraViewPose(f){
  const a=(Number(f.a)||0)*Math.PI/180,t=Math.max(-80,Math.min(80,Number(f.cameraTiltDeg)||0))*Math.PI/180;
- const right={x:Math.sin(a),y:-Math.cos(a),z:0},forward={x:Math.cos(a)*Math.cos(t),y:Math.sin(a)*Math.cos(t),z:Math.sin(t)},up=V.cross(right,forward);
+ // Match the map's screen handedness: at yaw=-a-PI/2, screen-right is (-sin(a), cos(a)).
+ // Keep vertical up independent of that horizontal convention; using right x forward here would invert height.
+ const right={x:-Math.sin(a),y:Math.cos(a),z:0},forward={x:Math.cos(a)*Math.cos(t),y:Math.sin(a)*Math.cos(t),z:Math.sin(t)},up=V.cross(forward,right);
  const height=Number.isFinite(Number(f.z))?Number(f.z):1.5,pivot={x:Number(f.x)||0,y:Number(f.y)||0,z:Math.max(.45,Math.min(dims.h-.15,height))-.09};
  return{pivot,eye:V.add(pivot,V.mul(forward,.25)),right,up,forward,focal:cameraFocalLength(f),sensor:cameraSensorWidth(f),aspect:16/9};
 }
 function cameraDisplaySettings(f){return !captureSize?window.regieCameraPreview?.effectiveCamera(f)||f:f}
-function cameraHeadPoint(pose,x,y,z){return V.add(pose.pivot,V.add(V.mul(pose.forward,x),V.add(V.mul(pose.right,-y),V.mul(pose.up,z+.09))))}
+function cameraHeadPoint(pose,x,y,z){return V.add(pose.pivot,V.add(V.mul(pose.forward,x),V.add(V.mul(pose.right,y),V.mul(pose.up,z+.09))))}
 function cameraHeadBox(pose,x,y,z,w,d,h,color,stroke){
  const p=(u,v,k)=>cameraHeadPoint(pose,x+u,y+v,z+k),bottom=[p(-w/2,-d/2,0),p(w/2,-d/2,0),p(w/2,d/2,0),p(-w/2,d/2,0)],top=bottom.map((_,i)=>p(i===0||i===3?-w/2:w/2,i<2?-d/2:d/2,h));
  const faces=[bottom,top,...bottom.map((a,i)=>[a,bottom[(i+1)%4],top[(i+1)%4],top[i]])];
@@ -2096,7 +2098,7 @@ setupLavanderiaReview();lavSetupMotionResolution();
   screen.addEventListener('pointermove',event=>{
    if(!aimDrag||event.pointerId!==aimDrag.id)return;event.preventDefault();
    const dx=event.clientX-aimDrag.x,dy=event.clientY-aimDrag.y;if(Math.hypot(dx,dy)<2&&!aimDrag.moved)return;aimDrag.moved=true;
-   change({a:normalize(aimDrag.a-dx/aimDrag.width*aimDrag.hFov),cameraTiltDeg:limitTilt(aimDrag.tilt-dy/aimDrag.height*aimDrag.vFov)},false);
+   change({a:normalize(aimDrag.a+dx/aimDrag.width*aimDrag.hFov),cameraTiltDeg:limitTilt(aimDrag.tilt-dy/aimDrag.height*aimDrag.vFov)},false);
   });
   const finishAim=(event,cancel=false)=>{
    if(!aimDrag||event.pointerId!==aimDrag.id)return;const gesture=aimDrag;aimDrag=null;screen.classList.remove('is-aiming');
@@ -2104,7 +2106,7 @@ setupLavanderiaReview();lavSetupMotionResolution();
    if(screen.hasPointerCapture(event.pointerId))screen.releasePointerCapture(event.pointerId);
   };
   screen.addEventListener('pointerup',event=>finishAim(event));screen.addEventListener('pointercancel',event=>finishAim(event,true));screen.addEventListener('lostpointercapture',event=>finishAim(event,true));
-  screen.addEventListener('keydown',event=>{if(event.ctrlKey||event.altKey||event.metaKey||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;event.preventDefault();stopMapTravel();const f=settings(),step=event.shiftKey?5:1;keyboardAim=true;change({a:normalize((f.a||0)+(event.key==='ArrowLeft'?step:event.key==='ArrowRight'?-step:0)),cameraTiltDeg:limitTilt((f.cameraTiltDeg||0)+(event.key==='ArrowUp'?step:event.key==='ArrowDown'?-step:0))},false)});
+  screen.addEventListener('keydown',event=>{if(event.ctrlKey||event.altKey||event.metaKey||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;event.preventDefault();stopMapTravel();const f=settings(),step=event.shiftKey?5:1;keyboardAim=true;change({a:normalize((f.a||0)+(event.key==='ArrowLeft'?-step:event.key==='ArrowRight'?step:0)),cameraTiltDeg:limitTilt((f.cameraTiltDeg||0)+(event.key==='ArrowUp'?step:event.key==='ArrowDown'?-step:0))},false)});
   const finishKeyboard=()=>{if(keyboardAim){keyboardAim=false;const f=settings();change({a:f.a,cameraTiltDeg:f.cameraTiltDeg},true)}};
   screen.addEventListener('keyup',event=>{if(event.key.startsWith('Arrow'))finishKeyboard()});screen.addEventListener('blur',finishKeyboard);
   const gestureHint=document.createElement('p');gestureHint.className='camera-preview-note';gestureHint.textContent='Arraste a imagem para apontar a câmera · setas do teclado para ajuste fino.';panel.querySelector('.camera-preview-picture').after(gestureHint);
