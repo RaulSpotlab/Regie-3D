@@ -621,11 +621,11 @@ function classicCreator(f){
 }
 function labelSelected(f,q){}
 function consolePiece(f){prepare(f);const x=f.x,y=f.y,a=f.a*Math.PI/180,q=project({x,y,z:(f.baseZ||0)+f.h});drawConsoleAt(x,y,a,selected===f,f.w,f.d,f.h,f.baseZ||0);hits.push({f,x:q.x,y:q.y});if(selected===f)labelSelected(f,q)}
-function drawCameraTeleprompter(f,head,a){
+function drawCameraTeleprompter(f,head,a,pose){
  if(f.cameraTeleprompter!==true)return;
- const point=(x,y,z)=>offsetPoint(head,a,x,y,z),stroke=selected===f?getCSS('--cyan'):'#607680';
- const base=point(.40,0,-.39);cuboid(base.x,base.y,base.z,.55,.49,.035,a,'#202a2e',stroke);
- const screen=point(.42,0,-.352);cuboid(screen.x,screen.y,screen.z,.38,.41,.012,a,'#28434d',stroke);
+ const point=(x,y,z)=>cameraHeadPoint(pose,x,y,z),stroke=selected===f?getCSS('--cyan'):'#607680';
+ cameraHeadBox(pose,.40,0,-.39,.55,.49,.035,'#202a2e',stroke);
+ cameraHeadBox(pose,.42,0,-.352,.38,.41,.012,'#28434d',stroke);
  const rear=[point(.17,-.12,-.27),point(.17,.12,-.27),point(.17,.12,.015),point(.17,-.12,.015)],front=[point(.50,-.26,-.32),point(.50,.26,-.32),point(.60,.26,.13),point(.60,-.26,.13)];
  const faces=[];for(const [i,j]of [[0,3],[3,2],[2,1]])faces.push({points:[rear[i],rear[j],front[j],front[i]],color:i===3?'#27343a':'#182227'});
  faces.push({points:[point(.29,-.25,-.33),point(.29,.25,-.33),point(.61,.25,.10),point(.61,-.25,.10)],color:colorAlpha('#8fb9c8',.42)});
@@ -634,7 +634,11 @@ function drawCameraTeleprompter(f,head,a){
  for(let i=0;i<3;i++)line(point(.30+i*.07,-.13,-.337),point(.30+i*.07,.13,-.337),'#bfcecf',1);
 }
 
-function cameraPiece(f){prepare(f);const t=TYPES[f.type],a=f.a*Math.PI/180,z=Math.max(.45,Math.min(dims.h-.15,f.z)),body=lightReact(objectMaterial(f,'#27353c'),{x:f.x,y:f.y,z}),stroke=selected===f?t.color:'#607680',head={x:f.x,y:f.y,z};if(f.type==='cameraPedestal'){cuboid(f.x,f.y,.03,.62,.72,.14,a,body,stroke);cuboid(f.x,f.y,.17,.16,.16,z-.32,a,body,stroke);const neck=offsetPoint(head,a,-.12,0,-.24);cuboid(neck.x,neck.y,neck.z,.42,.34,.28,a,body,stroke)}else{const hub={x:f.x,y:f.y,z:z*.55};[-.25,0,.25].forEach((side,i)=>{const foot=offsetPoint({x:f.x,y:f.y,z:0},a,i===1?.28:-.18,side,0);line(hub,foot,stroke,3)});line(hub,head,stroke,3);const neck=offsetPoint(head,a,-.10,0,-.22);cuboid(neck.x,neck.y,neck.z,.42,.32,.27,a,body,stroke)}const lens=offsetPoint(head,a,.16,0,-.18);cuboid(lens.x,lens.y,lens.z,.18,.19,.18,a,lightReact('#496b7a',lens),stroke);drawCameraTeleprompter(f,head,a);const q=project({x:f.x,y:f.y,z:z-.12});hits.push({f,x:q.x,y:q.y})}
+function cameraPiece(f){
+ prepare(f);const display=cameraDisplaySettings(f),pose=cameraViewPose(display),t=TYPES[f.type],a=(Number(display.a)||0)*Math.PI/180,z=pose.pivot.z+.09,body=lightReact(objectMaterial(f,'#27353c'),{x:f.x,y:f.y,z}),stroke=selected===f?t.color:'#607680',head={x:f.x,y:f.y,z};
+ if(f.type==='cameraPedestal'){cuboid(f.x,f.y,.03,.62,.72,.14,a,body,stroke);cuboid(f.x,f.y,.17,.16,.16,z-.32,a,body,stroke);cameraHeadBox(pose,-.12,0,-.24,.42,.34,.28,body,stroke)}else{const hub={x:f.x,y:f.y,z:z*.55};[-.25,0,.25].forEach((side,i)=>{const foot=offsetPoint({x:f.x,y:f.y,z:0},a,i===1?.28:-.18,side,0);line(hub,foot,stroke,3)});line(hub,head,stroke,3);cameraHeadBox(pose,-.10,0,-.22,.42,.32,.27,body,stroke)}
+ const lens=cameraHeadPoint(pose,.16,0,-.18);cameraHeadBox(pose,.16,0,-.18,.18,.19,.18,lightReact('#496b7a',lens),stroke);drawCameraTeleprompter(f,head,a,pose);const q=project({x:f.x,y:f.y,z:z-.12});hits.push({f,x:q.x,y:q.y});
+}
 function localPoint(f,lx,ly,z){const a=f.a*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);return{x:f.x+lx*ca-ly*sa,y:f.y+lx*sa+ly*ca,z:(f.baseZ||0)+z}}
 function scenicHit(f,z){const q=project({x:f.x,y:f.y,z:(f.baseZ||0)+z});hits.push({f,x:q.x,y:q.y});if(selected===f)labelSelected(f,q)}
 function drawInvestigationBoard(f){const bz=f.baseZ||0,panels=5,pw=f.w/panels,fold=[-.18,.10,-.08,.12,-.18],paper=['#e8e1d5','#d8e2e8','#ece6dc','#d6dde0'];for(let i=0;i<panels;i++){const lx=-f.w/2+pw*(i+.5),p=localPoint(f,lx,0,.12),a=f.a*Math.PI/180+fold[i],wood=lightReact(objectMaterial(f,'#aa7f5b'),{x:p.x,y:p.y,z:bz+f.h*.55});cuboid(p.x,p.y,p.z,pw*.98,Math.max(.045,f.d*.12),f.h,a,wood,selected===f?'#f0c89e':getCSS('--line'));const ca=Math.cos(a),sa=Math.sin(a);for(let r=0;r<3;r++){const ox=(r%2?-.12:.10)*pw,oz=bz+.43+r*.45,ww=pw*(r===1?.50:.36),hh=.27,front=Math.max(.032,f.d*.07);const c={x:p.x+ox*ca-front*sa,y:p.y+ox*sa+front*ca};poly([{x:c.x-ww/2*ca,y:c.y-ww/2*sa,z:oz},{x:c.x+ww/2*ca,y:c.y+ww/2*sa,z:oz},{x:c.x+ww/2*ca,y:c.y+ww/2*sa,z:oz+hh},{x:c.x-ww/2*ca,y:c.y-ww/2*sa,z:oz+hh}],lightReact(paper[(i+r)%paper.length],{x:c.x,y:c.y,z:oz+hh/2}),colorAlpha('#6e5140',.3))}}scenicHit(f,f.h*.55)}
@@ -1285,6 +1289,7 @@ function renderStudioFrameRaw(){
  const solid=items.filter(f=>!(FLOOR_SURFACES.has(f.type)||f.scenicModel?.isFloor===true)&&!f.scenicModel?.isBackdrop).sort(depthCompare);
  for(const f of solid){activeRenderObject=f;paintWithVisibility(f,()=>fixture(f))}
  activeRenderObject=null;
+ drawCameraDirectionGuide();
  if(selected&&visibilityState(selected)!==2){const hit=hits.find(h=>h.f===selected);if(hit){ctx.save();ctx.globalAlpha=objectOpacity(selected);ctx.strokeStyle=getCSS('--cyan');ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(hit.x,hit.y,15,0,Math.PI*2);ctx.stroke();ctx.restore()}}
 }
 
@@ -1929,7 +1934,20 @@ function cameraSensorWidth(f){return f.cameraPreviewSensor==='fullframe'?36:23.1
 function cameraViewPose(f){
  const a=(Number(f.a)||0)*Math.PI/180,t=Math.max(-80,Math.min(80,Number(f.cameraTiltDeg)||0))*Math.PI/180;
  const right={x:Math.sin(a),y:-Math.cos(a),z:0},forward={x:Math.cos(a)*Math.cos(t),y:Math.sin(a)*Math.cos(t),z:Math.sin(t)},up=V.cross(right,forward);
- return{eye:{x:f.x+Math.cos(a)*.25,y:f.y+Math.sin(a)*.25,z:(f.z||1.5)-.09},right,up,forward,focal:cameraFocalLength(f),sensor:cameraSensorWidth(f),aspect:16/9};
+ const height=Number.isFinite(Number(f.z))?Number(f.z):1.5,pivot={x:Number(f.x)||0,y:Number(f.y)||0,z:Math.max(.45,Math.min(dims.h-.15,height))-.09};
+ return{pivot,eye:V.add(pivot,V.mul(forward,.25)),right,up,forward,focal:cameraFocalLength(f),sensor:cameraSensorWidth(f),aspect:16/9};
+}
+function cameraDisplaySettings(f){return !captureSize?window.regieCameraPreview?.effectiveCamera(f)||f:f}
+function cameraHeadPoint(pose,x,y,z){return V.add(pose.pivot,V.add(V.mul(pose.forward,x),V.add(V.mul(pose.right,-y),V.mul(pose.up,z+.09))))}
+function cameraHeadBox(pose,x,y,z,w,d,h,color,stroke){
+ const p=(u,v,k)=>cameraHeadPoint(pose,x+u,y+v,z+k),bottom=[p(-w/2,-d/2,0),p(w/2,-d/2,0),p(w/2,d/2,0),p(-w/2,d/2,0)],top=bottom.map((_,i)=>p(i===0||i===3?-w/2:w/2,i<2?-d/2:d/2,h));
+ const faces=[bottom,top,...bottom.map((a,i)=>[a,bottom[(i+1)%4],top[(i+1)%4],top[i]])];
+ faces.sort((a,b)=>a.reduce((n,p)=>n+project(p).depth,0)-b.reduce((n,p)=>n+project(p).depth,0));for(const face of faces)poly(face,color,stroke);
+}
+function drawCameraDirectionGuide(){
+ if(captureSize)return;const f=window.regieCameraPreview?.currentCamera()||(selected&&TYPES[selected.type]?.category==='camera'?selected:null);if(!f||visibilityState(f)===2)return;
+ const pose=cameraViewPose(cameraDisplaySettings(f)),length=Math.min(3,Math.max(1,Math.hypot(dims.w,dims.d)*.35)),tip=V.add(pose.eye,V.mul(pose.forward,length)),half=Math.min(length*.7,length*pose.sensor/(2*pose.focal)),left=V.add(tip,V.mul(pose.right,-half)),right=V.add(tip,V.mul(pose.right,half));
+ ctx.save();ctx.setLineDash([5,4]);line(pose.eye,left,'#82dcd3',1,.45);line(pose.eye,right,'#82dcd3',1,.45);ctx.setLineDash([]);line(pose.eye,tip,'#82dcd3',2,.95);const back=V.add(tip,V.mul(pose.forward,-.18));line(tip,V.add(back,V.mul(pose.right,.09)),'#82dcd3',2);line(tip,V.add(back,V.mul(pose.right,-.09)),'#82dcd3',2);ctx.restore();
 }
 function openCameraPreview(f){window.regieCameraPreview?.open(f)}
 
@@ -2082,7 +2100,7 @@ setupLavanderiaReview();lavSetupMotionResolution();
   });
   const finishAim=(event,cancel=false)=>{
    if(!aimDrag||event.pointerId!==aimDrag.id)return;const gesture=aimDrag;aimDrag=null;screen.classList.remove('is-aiming');
-   if(cancel){overrides=gesture.previous;sync();queue(false)}else if(gesture.moved){const f=settings();change({a:f.a,cameraTiltDeg:f.cameraTiltDeg},true)}
+   if(cancel){overrides=gesture.previous;sync();queue(false);requestDraw()}else if(gesture.moved){const f=settings();change({a:f.a,cameraTiltDeg:f.cameraTiltDeg},true)}
    if(screen.hasPointerCapture(event.pointerId))screen.releasePointerCapture(event.pointerId);
   };
   screen.addEventListener('pointerup',event=>finishAim(event));screen.addEventListener('pointercancel',event=>finishAim(event,true));screen.addEventListener('lostpointercapture',event=>finishAim(event,true));
@@ -2095,16 +2113,16 @@ setupLavanderiaReview();lavSetupMotionResolution();
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){close();e.stopPropagation()}},true);window.addEventListener('resize',()=>{manualPosition=false;position()});
  }
  function sync(){if(!source())return;const f=settings();title.textContent=(f.cameraName||f.id)+' · Prévia';const values={previewFocal:cameraFocalLength(f),previewFocalRange:cameraFocalLength(f),previewPan:((f.a||0)%360+360)%360,previewTilt:f.cameraTiltDeg||0,previewSensor:f.cameraPreviewSensor||'super35'};for(const[id,value]of Object.entries(values)){const input=panel.querySelector('#'+id);if(document.activeElement!==input)input.value=value}const pose=cameraViewPose(f),fov=2*Math.atan(pose.sensor/(2*pose.focal))*180/Math.PI;info.textContent=pose.focal+' mm · '+fov.toFixed(1)+'° horizontal';}
- function change(patch,commit){Object.assign(overrides,patch);sync();queue(false);if(commit&&!MOBILE_VIEWER){const f=source();Object.assign(f,patch);for(const k of Object.keys(patch))delete overrides[k];skipRebuild=true;try{saveState()}finally{skipRebuild=false}if(selected===f)selectFixture(f);requestDraw()}}
- function aimAtScene(){const people=scenarios[scene].filter(f=>f.type==='creator'&&visibilityState(f)!==2),point=people.length?V.mul(people.reduce((sum,f)=>{const p=creatorPosePoints(f);return V.add(sum,V.mul(V.add(p.head,p.hip),.5))},{x:0,y:0,z:0}),1/people.length):{x:dims.w/2,y:dims.d/2,z:1};const eye=cameraViewPose(settings()).eye,v=V.sub(point,eye);change({a:(Math.atan2(v.y,v.x)*180/Math.PI+360)%360,cameraTiltDeg:Math.max(-80,Math.min(80,Math.atan2(v.z,Math.hypot(v.x,v.y))*180/Math.PI))},true)}
+ function change(patch,commit){Object.assign(overrides,patch);sync();queue(false);requestDraw();if(commit&&!MOBILE_VIEWER){const f=source();Object.assign(f,patch);for(const k of Object.keys(patch))delete overrides[k];skipRebuild=true;try{saveState()}finally{skipRebuild=false}if(selected===f)selectFixture(f);requestDraw()}}
+ function aimAtScene(){const people=scenarios[scene].filter(f=>f.type==='creator'&&visibilityState(f)!==2),point=people.length?V.mul(people.reduce((sum,f)=>{const p=creatorPosePoints(f);return V.add(sum,V.mul(V.add(p.head,p.hip),.5))},{x:0,y:0,z:0}),1/people.length):{x:dims.w/2,y:dims.d/2,z:1};const pose=cameraViewPose(settings()),v=V.sub(point,pose.pivot);change({a:(Math.atan2(v.y,v.x)*180/Math.PI+360)%360,cameraTiltDeg:Math.max(-80,Math.min(80,Math.atan2(v.z,Math.hypot(v.x,v.y))*180/Math.PI))},true)}
  function position(){if(!panel||panel.hidden||manualPosition)return;const f=source();if(!f)return;const p=project({x:f.x,y:f.y,z:f.z-.12}),r=canvas.getBoundingClientRect(),w=panel.offsetWidth,h=panel.offsetHeight,x=r.left+p.x,y=r.top+p.y;const left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px',top=Math.max(8,Math.min(innerHeight-h-8,y-h-18>=8?y-h-18:y+18))+'px';if(panel.style.left!==left)panel.style.left=left;if(panel.style.top!==top)panel.style.top=top}
  function render(){queued=0;if(!panel||panel.hidden)return;if(scene!==activeScene||!source()){close();return}try{if(dirty){sceneData=collect();renderer.upload(sceneData);dirty=false}const pose=cameraViewPose(settings());renderer.render(pose);const visible=sceneData.people.filter(({point})=>{const p=V.sub(point,pose.eye),z=V.dot(p,pose.forward);return z>.04&&Math.abs(V.dot(p,pose.right)/z)<pose.sensor/(2*pose.focal)&&Math.abs(V.dot(p,pose.up)/z)<pose.sensor/pose.aspect/(2*pose.focal)}).length;status.textContent=(MOBILE_VIEWER?'Comparação temporária · ':'')+(sceneData.people.length?visible+' de '+sceneData.people.length+' personagens no campo de visão':'Ajuste a direção e a lente para compor o plano.')+(renderer.type==='canvas'?' · Renderização simplificada':'');sync();position()}catch(error){status.textContent='Não foi possível montar a prévia. Ajuste a câmera e tente reabrir.';console.error('Prévia da câmera',error)}}
  function queue(rebuild=false){dirty=dirty||rebuild;if(panel&&!panel.hidden&&!queued)queued=requestAnimationFrame(render)}
- function open(f){setup();activeId=f.id;activeScene=scene;overrides={};manualPosition=false;panel.hidden=false;dirty=true;sync();position();queue(true)}
- function close(){if(!panel)return;panel.hidden=true;if(queued)cancelAnimationFrame(queued);queued=0;sceneData=null;renderer.dispose();activeId=null}
+ function open(f){setup();activeId=f.id;activeScene=scene;overrides={};manualPosition=false;panel.hidden=false;dirty=true;sync();position();queue(true);requestDraw()}
+ function close(){if(!panel)return;panel.hidden=true;if(queued)cancelAnimationFrame(queued);queued=0;sceneData=null;renderer.dispose();activeId=null;overrides={};requestDraw()}
  let skipRebuild=false;const baseSave=saveState;saveState=function(...args){const result=baseSave(...args);if(!skipRebuild)queue(true);return result};const baseDraw=draw;draw=function(...args){const result=baseDraw(...args);if(panel&&!panel.hidden){if(scene!==activeScene||!source())close();else position()}return result};
  const baseRestore=restoreSnapshot;restoreSnapshot=function(...args){const result=baseRestore(...args);queue(true);return result};
- window.regieCameraPreview={open,close,refresh:()=>queue(true),pose:()=>source()?cameraViewPose(settings()):null,renderer:()=>renderer?.type};
+ window.regieCameraPreview={open,close,effectiveCamera:f=>panel&&!panel.hidden&&scene===activeScene&&f===source()?settings():f,currentCamera:()=>panel&&!panel.hidden&&scene===activeScene?source():null,refresh:()=>queue(true),pose:()=>source()?cameraViewPose(settings()):null,renderer:()=>renderer?.type};
 })();
 // END CAMERA PERSPECTIVE PREVIEW
 
