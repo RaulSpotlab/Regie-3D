@@ -227,7 +227,7 @@ body>header{position:sticky;top:0;z-index:40;background:var(--bg)}
 
 .amaran-mount-prompt{grid-column:1/-1;border:1px solid var(--accent);border-radius:7px;padding:10px;margin:6px 0;background:var(--accent2)}.amaran-mount-prompt p{font-size:12px;line-height:1.5;margin:0 0 7px}.amaran-mount-prompt button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:9px 12px;font:inherit;font-weight:650;cursor:pointer}
 </style>
-<meta name="regie-release" content="Beta 02 · 2026-12-14">
+<meta name="regie-release" content="Beta 03 · 2026-12-14">
 <meta name="author" content="Raul Leal">
 <meta name="regie-author-portfolio" content="https://naooseixas.github.io/raulleal/">
 <!-- RÉGIE · Créditos de criação: Raul Leal · https://naooseixas.github.io/raulleal/ -->
@@ -507,20 +507,56 @@ function amaranSurface(target,point){
  }
  return{point:world,normal:n,distance};
 }
-function amaranSurfaceCandidate(f){
+// Check the actual seat or tabletop, independent of the legs and armrests.
+function amaranUnderside(f,target){
+ const t=TYPES[target.type],a=(target.a||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=f.x-target.x,dy=f.y-target.y;
+ const w=target.w||t.w,d=target.d||t.d,h=target.h||t.h,base=target.baseZ||0;
+ if(!w||!d||!h||Math.abs(dx)>Math.hypot(w,d)/2+.32||Math.abs(dy)>Math.hypot(w,d)/2+.32)return null;
+ const seat=target.type==='eamesChair',padded=['chair','sofa'].includes(target.type),table=['sideTable','openSideTable','roundTable'].includes(target.type),mesh=target.scenicModel?.kind==='mesh';
+ if(!(seat||padded||table||mesh))return null;
+ const clamp=(v,r)=>Math.max(-r,Math.min(r,v)),u=clamp(dx*c+dy*s,Math.max(0,w*(seat?.44:.46)-.055)),v=clamp(-dx*s+dy*c,Math.max(0,d*(seat?.415:.45)-.055));
+ const x=target.x+u*c-v*s,y=target.y+u*s+v*c;
+ if(Math.hypot(x-f.x,y-f.y)>.32)return null;
+ let z=base+h*(seat?.45:padded?.21:.92);
+ if(table&&target.type==='roundTable'&&(Math.hypot(u/w,v/d)<.24||Math.hypot(u/w,v/d)>.44))return null;
+ if(mesh){
+  z=Infinity;
+  for(const face of lavCachedMesh(target).faces){
+   const ps=face.points,A=ps[0];if(!A||ps.length<3||Math.abs(V.unit(V.cross(V.sub(ps[1],A),V.sub(ps[2],A))).z)<.85)continue;
+   for(let i=1;i+1<ps.length;i++){
+    const B=ps[i],C=ps[i+1],bx=B.x-A.x,by=B.y-A.y,cx=C.x-A.x,cy=C.y-A.y,det=bx*cy-cx*by;
+    if(Math.abs(det)<1e-10)continue;
+    const r=((x-A.x)*cy-(y-A.y)*cx)/det,q=((y-A.y)*bx-(x-A.x)*by)/det;
+    if(r<-.00001||q<-.00001||r+q>1.00001)continue;
+    const height=A.z+r*(B.z-A.z)+q*(C.z-A.z);
+    if(height>base+.07)z=Math.min(z,height);
+   }
+  }
+ }
+ const distance=Math.hypot(x-f.x,y-f.y,Math.max(0,z-f.z));
+ if(!Number.isFinite(z)||z<.09||f.z>z+.055||distance>.32)return null;
+ return {target,point:{x,y,z},normal:{x:0,y:0,z:-1},distance,below:true};
+}
+function amaranSurfaceCandidate(f,below=false){
  if(f.type!=='amaranMC'||f.surfaceAttachment)return null;const p={x:f.x,y:f.y,z:f.z};let best=null;
- for(const target of [...fixed,...scenarios[scene]]){const t=TYPES[target.type];if(target===f||!(t?.category==='scenic'||target.type==='console')||visibilityState(target)===2||FLOOR_SURFACES.has(target.type)||target.scenicModel?.isFloor)continue;const candidate=amaranSurface(target,p);if(candidate&&(!best||candidate.distance<best.distance))best={...candidate,target}}
+ for(const target of [...fixed,...scenarios[scene]]){const t=TYPES[target.type];if(target===f||!(t?.category==='scenic'||target.type==='console')||visibilityState(target)===2||FLOOR_SURFACES.has(target.type)||target.scenicModel?.isFloor)continue;const candidate=below?amaranUnderside(f,target):amaranSurface(target,p);if(candidate&&(!best||candidate.distance<best.distance))best={...candidate,target}}
  return best;
 }
 function attachAmaran(f,candidate=amaranSurfaceCandidate(f)){
  if(MOBILE_VIEWER||!candidate||f.type!=='amaranMC')return false;
- const {target,normal,point}=candidate,offset=(TYPES.amaranMC.depth||.03)+.012;f.x=point.x+normal.x*offset;f.y=point.y+normal.y*offset;f.z=point.z+normal.z*offset;f.a=(Math.atan2(normal.y,normal.x)*180/Math.PI+360)%360;f.tilt=Math.atan2(normal.z,Math.hypot(normal.x,normal.y))*180/Math.PI;f.tiltVersion=2;f.heightVersion=1;f.mount='surface';f.surfaceAttachment={version:1,targetId:target.id,fixed:fixed.includes(target),localPosition:{x:0,y:0,z:0},angleOffset:0};updateAmaranAttachmentOffset(f);return true;
+ const {target,normal,point}=candidate,offset=(TYPES.amaranMC.depth||.03)+.012;f.x=point.x+normal.x*offset;f.y=point.y+normal.y*offset;f.z=point.z+normal.z*offset;if(Math.hypot(normal.x,normal.y)>.0001)f.a=(Math.atan2(normal.y,normal.x)*180/Math.PI+360)%360;f.tilt=Math.atan2(normal.z,Math.hypot(normal.x,normal.y))*180/Math.PI;f.tiltVersion=2;f.heightVersion=1;f.mount='surface';f.surfaceAttachment={version:1,targetId:target.id,fixed:fixed.includes(target),localPosition:{x:0,y:0,z:0},angleOffset:0};updateAmaranAttachmentOffset(f);return true;
 }
 function detachAmaran(f){syncAmaranAttachment(f);delete f.surfaceAttachment;f.mount='floor';f.heightVersion=1;f.z=Math.max(.1,f.z)}
 function updateAmaranMountPrompt(){
  const root=document.getElementById('amaranMountPrompt'),f=selected;if(!root||f?.type!=='amaranMC')return;
- const target=amaranAttachmentTarget(f),candidate=target?null:amaranSurfaceCandidate(f),key=target?'attached:'+target.id:candidate?'near:'+candidate.target.id:'none';if(root.dataset.state===key)return;root.dataset.state=key;
+ const target=amaranAttachmentTarget(f),under=target?null:amaranSurfaceCandidate(f,true),candidate=target?null:amaranSurfaceCandidate(f),key=target?'attached:'+target.id:(candidate?'near:'+candidate.target.id:'none')+'|'+(under?.target.id||'');if(root.dataset.state===key)return;root.dataset.state=key;
  root.innerHTML=target?'<p>Fixada em <strong>'+esc(target.label||target.id)+'</strong> · acompanha o cenário · sem tripé.</p><button type="button" id="amaranDetach">Desgrudar e usar tripé</button>':candidate?'<p>Superfície próxima: <strong>'+esc(candidate.target.label||candidate.target.id)+'</strong>.</p><button type="button" id="amaranAttach">Grudar neste elemento</button>':'<p>Aproxime a Aputure de uma superfície do cenário para fixá-la sem tripé.</p>';
+ if(under){
+  const button=document.createElement('button');button.type='button';button.id='amaranUnder';button.textContent='Grudar por baixo · '+(under.target.label||under.target.id);
+  button.onclick=()=>{const hit=amaranSurfaceCandidate(f,true);if(hit&&hit.target===under.target&&attachAmaran(f,hit)){saveState();selectFixture(f);draw()}};
+  if(!candidate||candidate.target===under.target&&candidate.normal.z<-.85)root.replaceChildren();
+  root.prepend(button);button.style.marginBottom='6px';
+ }
  const attach=root.querySelector('#amaranAttach'),detach=root.querySelector('#amaranDetach');if(attach)attach.onclick=()=>{if(attachAmaran(f)){saveState();selectFixture(f);draw()}};if(detach)detach.onclick=()=>{detachAmaran(f);saveState();selectFixture(f);draw()};
 }
 function drawLightTripod(f,p,angle){
@@ -1120,7 +1156,7 @@ function setupOrganicControls(f,isObject){
  updateOrganicReadout(f);
 }
 function dragObjectOnCanvas(d,e){if(MOBILE_VIEWER)return;
- const sx=e.clientX-d.x,sy=e.clientY-d.y,da=sx/d.zoom,db=sy/(d.zoom*Math.max(.02,Math.sin(d.pitch)));
+ if(d.f.surfaceAttachment){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<3)return;detachAmaran(d.f)}const sx=e.clientX-d.x,sy=e.clientY-d.y,da=sx/d.zoom,db=sy/(d.zoom*Math.max(.02,Math.sin(d.pitch)));
  const wx=da*Math.cos(d.yaw)+db*Math.sin(d.yaw),wy=-da*Math.sin(d.yaw)+db*Math.cos(d.yaw);
  setXY(d.f,d.fx+wx,d.fy+wy,d.grid);updateOrganicReadout(d.f);requestDraw();
 }
@@ -1133,7 +1169,7 @@ function setupDirectCanvasDrag(){
  canvas.onpointerdown=e=>{
   if(drag||e.button!==0)return;
   e.preventDefault();const target=(e.ctrlKey||e.metaKey)?canvasHit(e):null;
-  if(target){const f=target.f;if(f.surfaceAttachment)detachAmaran(f);if(selected!==f)selectFixture(f);drag={mode:'object',pointerId:e.pointerId,f,x:e.clientX,y:e.clientY,fx:f.x,fy:f.y,yaw,pitch,zoom,grid:isGridLight(f)?beginGridGesture(f):null};stage?.classList.add('object-dragging')}
+  if(target){const f=target.f;if(selected!==f)selectFixture(f);drag={mode:'object',pointerId:e.pointerId,f,x:e.clientX,y:e.clientY,fx:f.x,fy:f.y,yaw,pitch,zoom,grid:isGridLight(f)?beginGridGesture(f):null};stage?.classList.add('object-dragging')}
   else drag={mode:'view',pointerId:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};
   canvas.setPointerCapture(e.pointerId);
  };
@@ -2170,9 +2206,10 @@ setupLavanderiaReview();lavSetupMotionResolution();
  function field(label,id,type,min,max,step){const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.id=id;input.type=type;input.min=min;input.max=max;input.step=step;l.append(input);return l}
  function setup(){
   if(panel)return;
-  panel=document.createElement('section');panel.id='regieCameraPreview';panel.hidden=true;panel.setAttribute('role','region');panel.setAttribute('aria-label','Prévia da câmera');panel.innerHTML='<div class="camera-preview-heading"><strong id="cameraPreviewTitle"></strong><button type="button" id="cameraPreviewClose" aria-label="Fechar prévia da câmera">×</button></div><div class="camera-preview-picture"><canvas id="cameraPreviewCanvas" width="800" height="450"></canvas><div class="camera-preview-guides" aria-hidden="true"></div><span id="cameraPreviewInfo"></span></div><div class="camera-preview-controls"></div><p id="cameraPreviewStatus" role="status"></p><p class="camera-preview-note">Referência 3D de enquadramento · 16:9. Desfoque aproximado por abertura e distância de foco; luz e imagem da gravação podem diferir.</p>';document.body.append(panel);
+  panel=document.createElement('section');panel.id='regieCameraPreview';panel.hidden=true;panel.setAttribute('role','region');panel.setAttribute('aria-label','Prévia da câmera');panel.innerHTML='<div class="camera-preview-heading"><strong id="cameraPreviewTitle"></strong><button type="button" id="cameraPreviewClose" aria-label="Fechar prévia da câmera">×</button></div><div class="camera-preview-picture"><canvas id="cameraPreviewCanvas" width="800" height="450"></canvas><div class="camera-preview-guides" aria-hidden="true"></div><span id="cameraPreviewInfo"></span></div><div class="camera-preview-controls"></div><p id="cameraPreviewStatus" role="status"></p><p class="camera-preview-note">Referência 3D de enquadramento · 16:9. Exposição relativa a f/4, com brilho comprimido para a tela. Compense a exposição para comparar só o desfoque.</p>';document.body.append(panel);
   screen=panel.querySelector('canvas');title=panel.querySelector('strong');info=panel.querySelector('#cameraPreviewInfo');status=panel.querySelector('#cameraPreviewStatus');controls=panel.querySelector('.camera-preview-controls');renderer=makeRenderer(screen);
   const focal=field('Lente em uso (mm)','previewFocal','number',8,300,.1),slider=field('Comparar lente','previewFocalRange','range',8,200,1),pan=field('Direção (°)','previewPan','number',0,359,1),tilt=field('Inclinação (°)','previewTilt','number',-80,80,1),sensor=document.createElement('label');sensor.textContent='Sensor de referência';const select=document.createElement('select');select.id='previewSensor';select.innerHTML='<option value="super35">Super 35 · 6K Pro</option><option value="fullframe">Full frame · 36 mm</option>';sensor.append(select);const aperture=field('Abertura · f/','previewAperture','number',.7,32,.1),focus=field('Distância de foco (m)','previewFocus','number',.2,40,.1);controls.append(focal,slider,aperture,focus,pan,tilt,sensor);
+  const lock=document.createElement('label');lock.innerHTML='<input type="checkbox" id="previewCompensate" style="display:inline;width:auto;margin-right:6px">Compensar exposição';lock.style.alignSelf='center';controls.append(lock);lock.firstChild.onchange=()=>sync();
   const actions=document.createElement('div');actions.className='camera-preview-actions';for(const mm of [24,35,50,70,85]){const b=document.createElement('button');b.type='button';b.textContent=mm+' mm';b.onclick=()=>change({cameraFocalMm:mm},true);actions.append(b)}const focusButton=document.createElement('button');focusButton.type='button';focusButton.textContent='Focar nos personagens';focusButton.onclick=focusOnScene;actions.append(focusButton);const aim=document.createElement('button');aim.type='button';aim.textContent='Centralizar cenário';aim.onclick=aimAtScene;actions.append(aim);controls.append(actions);
   const wire=(id,key)=>{const input=panel.querySelector('#'+id);input.oninput=()=>{const n=Number(input.value);if(input.value===''||!Number.isFinite(n))return;change({[key]:Math.max(Number(input.min),Math.min(Number(input.max),n))},false)};input.onchange=()=>{const n=Number(input.value);if(input.value===''||!Number.isFinite(n)){sync();return}change({[key]:Math.max(Number(input.min),Math.min(Number(input.max),n))},true)}};
   wire('previewFocal','cameraFocalMm');wire('previewFocalRange','cameraFocalMm');wire('previewAperture','cameraAperture');wire('previewFocus','cameraFocusDistanceM');wire('previewPan','a');wire('previewTilt','cameraTiltDeg');select.onchange=()=>change({cameraPreviewSensor:select.value},true);panel.querySelector('#cameraPreviewClose').onclick=close;
@@ -2206,14 +2243,16 @@ setupLavanderiaReview();lavSetupMotionResolution();
   let move=null;const heading=panel.querySelector('.camera-preview-heading');heading.onpointerdown=e=>{if(e.target.closest('button'))return;manualPosition=true;const box=panel.getBoundingClientRect();move={x:e.clientX,y:e.clientY,left:box.left,top:box.top};heading.setPointerCapture(e.pointerId)};heading.onpointermove=e=>{if(move){panel.style.left=Math.max(8,Math.min(innerWidth-panel.offsetWidth-8,move.left+e.clientX-move.x))+'px';panel.style.top=Math.max(8,Math.min(innerHeight-80,move.top+e.clientY-move.y))+'px'}};heading.onpointerup=()=>move=null;
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){close();e.stopPropagation()}},true);window.addEventListener('resize',()=>{manualPosition=false;position()});
  }
- function sync(){if(!source())return;const f=settings();title.textContent=(f.cameraName||f.id)+' · Prévia';const values={previewFocal:cameraFocalLength(f),previewFocalRange:cameraFocalLength(f),previewAperture:cameraApertureNumber(f),previewFocus:cameraFocusDistance(f),previewPan:Math.round(((f.a||0)%360+360)%360*100)/100,previewTilt:Math.round((f.cameraTiltDeg||0)*100)/100,previewSensor:f.cameraPreviewSensor||'super35'};for(const[id,value]of Object.entries(values)){const input=panel.querySelector('#'+id);if(document.activeElement!==input)input.value=value}const pose=cameraViewPose(f),fov=2*Math.atan(pose.sensor/(2*pose.focal))*180/Math.PI;info.textContent=pose.focal+' mm · f/'+pose.aperture+' · foco '+pose.focus.toFixed(1)+' m · '+fov.toFixed(1)+'°';}
+ function sync(){if(!source())return;const f=settings();title.textContent=(f.cameraName||f.id)+' · Prévia';const values={previewFocal:cameraFocalLength(f),previewFocalRange:cameraFocalLength(f),previewAperture:cameraApertureNumber(f),previewFocus:cameraFocusDistance(f),previewPan:Math.round(((f.a||0)%360+360)%360*100)/100,previewTilt:Math.round((f.cameraTiltDeg||0)*100)/100,previewSensor:f.cameraPreviewSensor||'super35'};for(const[id,value]of Object.entries(values)){const input=panel.querySelector('#'+id);if(document.activeElement!==input)input.value=value}const pose=cameraViewPose(f),fov=2*Math.atan(pose.sensor/(2*pose.focal))*180/Math.PI;const stops=2*Math.log2(4/pose.aperture),compensate=panel.querySelector('#previewCompensate').checked;
+  screen.style.filter=compensate?'none':'brightness('+Math.pow(2,Math.tanh(stops/4)*1.85)+')';
+  info.textContent=pose.focal+' mm · f/'+pose.aperture+' · foco '+pose.focus.toFixed(1)+' m · '+fov.toFixed(1)+'° · '+(compensate?'EV compensado':(stops>0?'+':'')+stops.toFixed(1)+' EV');}
  function change(patch,commit){if(Object.hasOwn(patch,'cameraAperture'))patch.cameraAperture='f/'+cameraApertureNumber({cameraAperture:patch.cameraAperture});Object.assign(overrides,patch);sync();queue(false);requestDraw();if(commit&&!MOBILE_VIEWER){const f=source();Object.assign(f,patch);for(const k of Object.keys(patch))delete overrides[k];skipRebuild=true;try{saveState()}finally{skipRebuild=false}if(selected===f)selectFixture(f);requestDraw()}}
  function focusOnScene(){const pose=cameraViewPose(settings()),points=scenarios[scene].filter(f=>f.type==='creator'&&visibilityState(f)!==2).map(f=>creatorPosePoints(f).chest),distances=points.map(p=>V.dot(V.sub(p,pose.eye),pose.forward)).filter(d=>d>.2);change({cameraFocusDistanceM:Math.min(40,Math.max(.2,distances.length?distances.reduce((a,b)=>a+b,0)/distances.length:3))},true)}
  function aimAtScene(){const people=scenarios[scene].filter(f=>f.type==='creator'&&visibilityState(f)!==2),point=people.length?V.mul(people.reduce((sum,f)=>{const p=creatorPosePoints(f);return V.add(sum,V.mul(V.add(p.head,p.hip),.5))},{x:0,y:0,z:0}),1/people.length):{x:dims.w/2,y:dims.d/2,z:1};const pose=cameraViewPose(settings()),v=V.sub(point,pose.pivot);change({a:(Math.atan2(v.y,v.x)*180/Math.PI+360)%360,cameraTiltDeg:Math.max(-80,Math.min(80,Math.atan2(v.z,Math.hypot(v.x,v.y))*180/Math.PI))},true)}
  function position(){if(!panel||panel.hidden||manualPosition)return;const f=source();if(!f)return;const p=project({x:f.x,y:f.y,z:f.z-.12}),r=canvas.getBoundingClientRect(),w=panel.offsetWidth,h=panel.offsetHeight,x=r.left+p.x,y=r.top+p.y;const left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px',top=Math.max(8,Math.min(innerHeight-h-8,y-h-18>=8?y-h-18:y+18))+'px';if(panel.style.left!==left)panel.style.left=left;if(panel.style.top!==top)panel.style.top=top}
  function render(){queued=0;if(!panel||panel.hidden)return;if(scene!==activeScene||!source()){close();return}try{if(dirty){sceneData=collect();renderer.upload(sceneData);dirty=false}const pose=cameraViewPose(settings());renderer.render(pose);const visible=sceneData.people.filter(({point})=>{const p=V.sub(point,pose.eye),z=V.dot(p,pose.forward);return z>.04&&Math.abs(V.dot(p,pose.right)/z)<pose.sensor/(2*pose.focal)&&Math.abs(V.dot(p,pose.up)/z)<pose.sensor/pose.aspect/(2*pose.focal)}).length;status.textContent=(MOBILE_VIEWER?'Comparação temporária · ':'')+(sceneData.people.length?visible+' de '+sceneData.people.length+' personagens no campo de visão':'Ajuste a direção e a lente para compor o plano.')+(renderer.type==='canvas'?' · Renderização simplificada; sem desfoque óptico':!renderer.supportsDof?' · Desfoque indisponível neste navegador':' · Desfoque óptico simulado');sync();position()}catch(error){status.textContent='Não foi possível montar a prévia. Ajuste a câmera e tente reabrir.';console.error('Prévia da câmera',error)}}
  function queue(rebuild=false){dirty=dirty||rebuild;if(panel&&!panel.hidden&&!queued)queued=requestAnimationFrame(render)}
- function open(f){setup();activeId=f.id;activeScene=scene;overrides={};manualPosition=false;panel.hidden=false;dirty=true;sync();position();queue(true);requestDraw()}
+ function open(f){setup();activeId=f.id;activeScene=scene;overrides={};panel.querySelector('#previewCompensate').checked=false;manualPosition=false;panel.hidden=false;dirty=true;sync();position();queue(true);requestDraw()}
  function close(){if(!panel)return;panel.hidden=true;if(queued)cancelAnimationFrame(queued);queued=0;sceneData=null;renderer.dispose();activeId=null;overrides={};requestDraw()}
  let skipRebuild=false;const baseSave=saveState;saveState=function(...args){const result=baseSave(...args);if(!skipRebuild)queue(true);return result};const baseDraw=draw;draw=function(...args){const result=baseDraw(...args);if(panel&&!panel.hidden){if(scene!==activeScene||!source())close();else position()}return result};
  const baseRestore=restoreSnapshot;restoreSnapshot=function(...args){const result=baseRestore(...args);queue(true);return result};
