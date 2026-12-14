@@ -227,7 +227,7 @@ body>header{position:sticky;top:0;z-index:40;background:var(--bg)}
 
 .amaran-mount-prompt{grid-column:1/-1;border:1px solid var(--accent);border-radius:7px;padding:10px;margin:6px 0;background:var(--accent2)}.amaran-mount-prompt p{font-size:12px;line-height:1.5;margin:0 0 7px}.amaran-mount-prompt button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:9px 12px;font:inherit;font-weight:650;cursor:pointer}
 </style>
-<meta name="regie-release" content="Beta 05 · 2026-12-14">
+<meta name="regie-release" content="Beta 06 · 2026-12-14">
 <meta name="author" content="Raul Leal">
 <meta name="regie-author-portfolio" content="https://naooseixas.github.io/raulleal/">
 <!-- RÉGIE · Créditos de criação: Raul Leal · https://naooseixas.github.io/raulleal/ -->
@@ -1125,7 +1125,7 @@ function selectFixture(f){
  bindVisibilityControls(f);bindObjectColor(f);document.querySelector('#remove').disabled=false;
  setupOrganicControls(f,isObject);
  const keys=['x','y','a',...(isPerson?['stature']:[]),...(isScenic?['w','d','h']:[]),...(isCamera?['z']:[]),...(!isObject?[...(f.type==='ledStrip'?['length']:[]),'tilt',...(f.mount==='floor'?['z']:[]),'throw','beam','softness',...(f.colorMode==='kelvin'?['kelvin']:t.hsiCapable?['hsiHue','hsiSaturation']:[])]:[])];
- keys.forEach(key=>document.querySelector('#ctl-'+key).oninput=e=>{f[key]=+e.target.value;if(onGround(f)&&key==='tilt')f.z=groundHeight(f);if(f.surfaceAttachment&&['x','y','z','a'].includes(key))updateAmaranAttachmentOffset(f);if(f.type==='ledStrip'&&f.stripOrientation==='vertical'&&f.mount==='floor'&&['z','length'].includes(key))f.z=Math.max(.05,Math.min(f.z,dims.h-f.length-.05));if(!isObject&&f.mount==='grid'&&(key==='x'||key==='y')){if(f.gridMoveMode==='auto'){f.gridRail=key==='x'?'horizontal':'vertical';if(key==='x')f.y=snapGridAxis(f.y,0,6,dims.d/6);else f.x=snapGridAxis(f.x,0,5,dims.w/5)}snapGridFixture(f);['x','y'].forEach(k=>{const input=document.querySelector('#ctl-'+k),out=document.querySelector('#out-'+k);if(input)input.value=f[k];if(out)out.textContent=f[k].toFixed(2)+' m'})}if(key==='kelvin')f.lightColor=kelvinToHex(f.kelvin);if(key==='hsiHue'||key==='hsiSaturation'){if(f.hsiValue===0)f.hsiValue=1;f.lightColor=mcHsiHex(f);f._rgbColor=f.lightColor}if(isCamera&&key==='z'){const cm=document.querySelector('#camera-height-cm');if(cm&&document.activeElement!==cm)cm.value=Math.round(f.z*100)}if(isPerson||isConsole||isScenic)resolveContact(f);const typed=document.querySelector('#ctl-num-'+key);if(typed&&document.activeElement!==typed)typed.value=f[key];if(key==='a'||key==='tilt'){const organic=document.querySelector('#organic-'+key),value=document.querySelector('#organic-'+key+'-value');if(organic)organic.value=f[key];if(value)value.textContent=Math.round(f[key])+'°'}const out=document.querySelector('#out-'+key),step=+e.target.step;if(out&&!(!isObject&&f.mount==='grid'&&(key==='x'||key==='y')))out.textContent=Number(f[key]).toFixed(step<.1?2:step<1?1:step%1?2:0)+(key==='a'||key==='tilt'||key==='beam'||key==='hsiHue'?'°':key==='softness'||key==='hsiSaturation'?'%':key==='kelvin'?' K':['x','y','z','throw','w','d','h','length','stature'].includes(key)?' m':'');saveState();refreshPhysics(f);draw();if(typed)typed.value=f[key]});
+ keys.forEach(key=>document.querySelector('#ctl-'+key).oninput=e=>{f[key]=+e.target.value;if(onGround(f)&&key==='tilt')f.z=groundHeight(f);if(f.surfaceAttachment&&['x','y','z','a'].includes(key))updateAmaranAttachmentOffset(f);if(f.type==='ledStrip'&&f.stripOrientation==='vertical'&&f.mount==='floor'&&['z','length'].includes(key))f.z=Math.max(.05,Math.min(f.z,dims.h-f.length-.05));if(!isObject&&f.mount==='grid'&&(key==='x'||key==='y')){if(f.gridMoveMode==='auto'){f.gridRail=key==='x'?'horizontal':'vertical';if(key==='x')f.y=snapGridAxis(f.y,0,6,dims.d/6);else f.x=snapGridAxis(f.x,0,5,dims.w/5)}snapGridFixture(f);['x','y'].forEach(k=>{const input=document.querySelector('#ctl-'+k),out=document.querySelector('#out-'+k);if(input)input.value=f[k];if(out)out.textContent=f[k].toFixed(2)+' m'})}if(key==='kelvin')f.lightColor=kelvinToHex(f.kelvin);if(key==='hsiHue'||key==='hsiSaturation'){if(f.hsiValue===0)f.hsiValue=1;f.lightColor=mcHsiHex(f);f._rgbColor=f.lightColor}if(isCamera&&key==='z'){const cm=document.querySelector('#camera-height-cm');if(cm&&document.activeElement!==cm)cm.value=Math.round(f.z*100)}if(isPerson||isConsole||isScenic)resolveContact(f);const typed=document.querySelector('#ctl-num-'+key);if(typed&&document.activeElement!==typed)typed.value=f[key];if(key==='a'||key==='tilt'){const organic=document.querySelector('#organic-'+key),value=document.querySelector('#organic-'+key+'-value');if(organic)organic.value=f[key];if(value)value.textContent=Math.round(f[key])+'°'}const out=document.querySelector('#out-'+key),step=+e.target.step;if(out&&!(!isObject&&f.mount==='grid'&&(key==='x'||key==='y')))out.textContent=Number(f[key]).toFixed(step<.1?2:step<1?1:step%1?2:0)+(key==='a'||key==='tilt'||key==='beam'||key==='hsiHue'?'°':key==='softness'||key==='hsiSaturation'?'%':key==='kelvin'?' K':['x','y','z','throw','w','d','h','length','stature'].includes(key)?' m':'');scheduleSliderSave();refreshPhysics(f);requestDraw();if(typed)typed.value=f[key]});
  keys.forEach(key=>{const number=document.querySelector('#ctl-num-'+key),range=document.querySelector('#ctl-'+key);if(number)number.onchange=()=>{const value=Number(number.value);if(!Number.isFinite(value)||number.value===''){number.value=f[key];return}range.value=Math.max(+range.min,Math.min(+range.max,value));range.dispatchEvent(new Event('input',{bubbles:true}));number.value=f[key]}});
  if(isPerson){
   document.querySelector('#character-model').onchange=e=>{f.characterModel=e.target.value;document.querySelector('#character-skin').disabled=f.characterModel==='legacy';saveState();draw()};
@@ -1166,12 +1166,20 @@ function toggleBlackout(){if(MOBILE_VIEWER)return;const lights=sceneLights(),tur
 function migrateStudioModules(version){if(version>=6)return;if(!fixed.some(f=>f.type==='door'))fixed.push({id:'PORTA-01',type:'door',x:4.40,y:.14,a:0,positionVersion:3,w:1.00,d:.12,h:2.10});Object.values(scenarios).forEach(items=>{const additions=[],existing=new Set(items.map(x=>x.id));for(let i=items.length-1;i>=0;i--){const f=items[i];if(f.type!=='curtainL')continue;items.splice(i,1);const a=(f.a||0)*Math.PI/180,base=f.id==='CEN-CORTINA'?'CEN-CORTINA':f.id,id1=base+'-01',id2=base+'-02';if(!existing.has(id1))additions.push({id:id1,type:'curtainPanel',x:f.x+Math.cos(a)*f.w/2,y:f.y+Math.sin(a)*f.w/2,a:f.a||0,positionVersion:3,w:f.w,d:.10,h:f.h});if(!existing.has(id2))additions.push({id:id2,type:'curtainPanel',x:f.x+Math.sin(a)*f.d/2,y:f.y-Math.cos(a)*f.d/2,a:((f.a||0)+270)%360,positionVersion:3,w:f.d,d:.10,h:f.h})}items.push(...additions)})}
 function migrateSpotclub(version){if(version>=14||scenarios.Spotclub)return;scenarios.Spotclub=SPOTCLUB_SCENE.map(x=>({...x}))}
 function migratePhysicalContacts(version){if(version>=10)return;const active=scene,rank=f=>['carpet','rug'].includes(f.type)?0:f.type==='bookStack'?2:1;for(const name of Object.keys(scenarios)){scene=name;const items=[...fixed,...scenarios[name]].map(prepare);items.forEach(f=>{if(TYPES[f.type]?.category==='scenic'||f.type==='creator'||f.type==='console')f.baseZ=0});items.filter(f=>SUPPORT_TYPES.has(f.type)).sort((a,b)=>rank(a)-rank(b)).forEach(resolveContact);items.filter(f=>!SUPPORT_TYPES.has(f.type)).forEach(resolveContact)}scene=active}
-function stateJSON(){syncAllAmaranAttachments();return JSON.stringify({presetRevision:appliedPresetRevision,schemaVersion:22,scenePhotos,fixed,scenarios,dims,scene,blackouts,renderOptions,integratedPages,diamond:diamondMeta})}
+function stateJSON(){syncAllAmaranAttachments();return JSON.stringify({presetRevision:appliedPresetRevision,schemaVersion:22,scenePhotos,fixed,scenarios,dims,scene,blackouts,renderOptions,integratedPages,diamond:diamondMeta,studioRooms:nativeRooms,sceneRoomIds:nativeSceneRooms})}
 function readEmbeddedState(){try{const raw=document.querySelector('#embeddedStudioState')?.textContent?.trim();if(!raw||raw==='null')return null;const data=JSON.parse(raw);return data&&data.schemaVersion?data:null}catch(e){console.warn('Estado incorporado ignorado',e);return null}}
 function storageGet(){try{return localStorage.getItem(storageKey)}catch(e){return null}}
 function storageSet(value){if(MOBILE_VIEWER)return;try{localStorage.setItem(storageKey,value);const label=document.getElementById("uxState");if(label)label.textContent="Rascunho salvo neste dispositivo"}catch(e){const label=document.getElementById("uxState");if(label)label.textContent="Falha ao salvar neste dispositivo · exporte o HTML";console.warn('Salvamento local indisponível',e)}}
 function updateUndoButton(){const b=document.querySelector('#undo');if(b)b.disabled=!undoStack.length}
-function saveState(){if(MOBILE_VIEWER)return;const current=stateJSON();if(historyReady&&lastSnapshot&&current!==lastSnapshot){undoStack.push(lastSnapshot);if(undoStack.length>100)undoStack.shift()}lastSnapshot=current;storageSet(current);updateUndoButton();notifyParentStudio();updateHTMLSaveStatus()}
+let sliderSaveTimer=0;
+function scheduleSliderSave(){
+ clearTimeout(sliderSaveTimer);sliderSaveTimer=setTimeout(()=>saveState(),220)
+}
+function flushSliderSave(){if(sliderSaveTimer)saveState()}
+window.addEventListener('pagehide',flushSliderSave);
+document.addEventListener('change',flushSliderSave);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSliderSave()});
+function saveState(){if(MOBILE_VIEWER)return;clearTimeout(sliderSaveTimer);sliderSaveTimer=0;const current=stateJSON();if(historyReady&&lastSnapshot&&current!==lastSnapshot){undoStack.push(lastSnapshot);while(undoStack.length>Math.max(2,Math.min(100,Math.floor(32000000/current.length))))undoStack.shift()}lastSnapshot=current;storageSet(current);updateUndoButton();notifyParentStudio();updateHTMLSaveStatus()}
 function loadState(){const embedded=readEmbeddedState();if(embedded?._shareId)storageKey='studio3d-share-'+String(embedded._shareId).replace(/[^a-zA-Z0-9_-]/g,'');let data=null;try{const saved=storageGet();data=saved?JSON.parse(saved):embedded}catch(e){console.warn('Estado local ignorado',e);data=embedded}data=mergeDefaultPreset(data,embedded);appliedPresetRevision=data?.presetRevision||STUDIO_PRESET_REVISION;try{if(data){scenePhotos=JSON.parse(JSON.stringify(data.scenePhotos||{}));if(data.diamond)diamondMeta=data.diamond;loadIntegratedPages(data.integratedPages);fixed.splice(0,fixed.length,...(data.fixed||fixed));if(data.scenarios){if((data.schemaVersion||0)>=4)Object.keys(scenarios).forEach(k=>delete scenarios[k]);Object.entries(data.scenarios).forEach(([name,items])=>{if(scenarios[name])scenarios[name].splice(0,scenarios[name].length,...items);else scenarios[name]=items})}Object.assign(dims,data.dims||{});Object.assign(blackouts,data.blackouts||{});Object.assign(renderOptions,data.renderOptions||{});if(data.scene&&scenarios[data.scene])scene=data.scene;loadNativeRooms(data);if((data.schemaVersion||0)<4&&scenarios['Juro Que Julgo']){const ids=new Set(scenarios['Juro Que Julgo'].map(x=>x.id));JURO_SCENERY.forEach(x=>{if(!ids.has(x.id))scenarios['Juro Que Julgo'].push({...x})})}if((data.schemaVersion||0)<5&&scenarios['Fundo Falso']){const board=scenarios['Fundo Falso'].find(x=>x.id==='CEN-01');if(board)Object.assign(board,{x:1.20,y:3.20,a:90,positionVersion:3})}migrateStudioModules(data.schemaVersion||0);migrateSpotclub(data.schemaVersion||0);prepareNativeScenes();ensureCameraNames();migratePhysicalContacts(data.schemaVersion||0)}else{prepareNativeScenes();ensureCameraNames();migratePhysicalContacts(0)}}catch(e){console.warn('Estado incorporado ignorado',e)}lastSnapshot=stateJSON();historyReady=true;storageSet(lastSnapshot)}
 function restoreSnapshot(json){const data=JSON.parse(json);scenePhotos=JSON.parse(JSON.stringify(data.scenePhotos||{}));if(data.diamond)diamondMeta=data.diamond;historyReady=false;loadIntegratedPages(data.integratedPages);fixed.splice(0,fixed.length,...data.fixed);Object.keys(scenarios).forEach(k=>delete scenarios[k]);Object.entries(data.scenarios).forEach(([k,v])=>scenarios[k]=v);Object.assign(dims,data.dims);Object.keys(blackouts).forEach(k=>delete blackouts[k]);Object.assign(blackouts,data.blackouts||{});Object.assign(renderOptions,data.renderOptions||{});scene=scenarios[data.scene]?data.scene:Object.keys(scenarios)[0];prepareNativeScenes();ensureCameraNames();lastSnapshot=stateJSON();storageSet(lastSnapshot);historyReady=true;clearSelection();['w','d','h','gh'].forEach(k=>document.querySelector('#'+k).value=dims[k]);renderSceneButtons();updateSummary();updateUndoButton();updateBlackoutButton();updateRenderButtons();renderWorkspaceTabs();draw();notifyParentStudio();updateHTMLSaveStatus()}
 function currentSceneExportState(state){
@@ -1421,7 +1429,7 @@ function lightVisibility(source,point,receiver){
 function lightReact(base,point){
  const material=rgbOf(base),out=material.map(v=>v*serviceLightLevel()),sources=renderFrame?.sources||[...fixed,...scenarios[scene]].map(lightSource).filter(Boolean);
  for(const source of sources){
-  const power=lightPowerAt(source,point)*lightVisibility(source,point,activeRenderObject);if(power<=0)continue;
+  const rawPower=lightPowerAt(source,point);if(rawPower<=0)continue;const power=rawPower*lightVisibility(source,point,activeRenderObject);
   const diffuse=(source.rgb[0]+source.rgb[1]+source.rgb[2])/(255*3);
   for(let i=0;i<3;i++)out[i]+=material[i]*power*(source.rgb[i]/255*1.12+diffuse*.08);
  }
@@ -1842,7 +1850,7 @@ function updateHTMLSaveStatus(forceFeedback=false){
  const status=document.querySelector('#htmlSaveStatus'),button=document.querySelector('#saveHtml');if(!status||!button)return;
  button.disabled=htmlSaveBusy;button.textContent=htmlSaveBusy?'Salvando…':'Salvar HTML';
  if(htmlSaveBusy){status.textContent='Salvando as cenas no HTML…';return}
- const changed=htmlSavedSnapshot!==null&&stateJSON()!==htmlSavedSnapshot;
+ const changed=htmlSavedSnapshot!==null&&lastSnapshot!==htmlSavedSnapshot;
  status.textContent=changed&&!forceFeedback?'Alterações pendentes no arquivo · Ctrl+S / ⌘S':htmlSaveFeedback;
  status.dataset.state=changed?'pending':''
 }
@@ -2060,7 +2068,7 @@ function loadNativeRooms(data){nativeRooms=nativeClone(data?.studioRooms||{});na
 function snapshotNativeRooms(){if(!nativeRoomId)return;nativeRooms[nativeRoomId]={...(nativeRooms[nativeRoomId]||{}),dims:nativeClone(dims),fixed:nativeClone(fixed),renderOptions:nativeClone(renderOptions)};for(const name of Object.keys(scenarios))nativeSceneRooms[name]??=nativeRoomId;for(const name of Object.keys(nativeSceneRooms))if(!Object.hasOwn(scenarios,name))delete nativeSceneRooms[name]}
 function switchNativeRoom(name){snapshotNativeRooms();nativeRoomId=nativeSceneRooms[name]||nativeRoomId;const room=nativeRooms[nativeRoomId];if(room){Object.assign(renderOptions,room.renderOptions||{});Object.assign(dims,room.dims);fixed.splice(0,fixed.length,...nativeClone(room.fixed))}for(const k of ['w','d','h','gh']){const input=document.getElementById(k);if(input)input.value=dims[k]}const calibration=document.querySelector('header>div>p');if(calibration)calibration.textContent=(dims.w*dims.d).toFixed(2)+' m² · '+dims.w+' × '+dims.d+' m · grid operacional 5 × 6'}
 const nativeBaseStateJSON=stateJSON;
-stateJSON=function(){snapshotNativeRooms();return JSON.stringify({...JSON.parse(nativeBaseStateJSON()),studioRooms:nativeRooms,sceneRoomIds:nativeSceneRooms})};
+stateJSON=function(){snapshotNativeRooms();return nativeBaseStateJSON()};
 const nativeBaseActivateScene=activateScene;
 activateScene=function(name){if(!Object.hasOwn(scenarios,name))return;switchNativeRoom(name);nativeBaseActivateScene(name)};
 const nativeBaseRenameScene=renameScene;
@@ -2166,9 +2174,14 @@ function lavDrawFloor(f,cached,stroke){
 }
 function lavDrawMesh(f){
  const cached=lavCachedMesh(f);lavMeshColors(f,cached);
- const stroke=selected===f?colorAlpha(getCSS('--cyan'),.65):colorAlpha(getCSS('--line'),.65);
+ const motion=studioMotionDetail(),stroke=selected===f&&!motion?colorAlpha(getCSS('--cyan'),.65):f.scenicModel.smoothSurface||motion?null:colorAlpha(getCSS('--line'),.65);
  if(lavDrawFloor(f,cached,stroke)){scenicHit(f,f.h*.5);return}
- const projected=cached.world.map(project),p=lavProjection;
+ const p=lavProjection,projected=cached.screen??=cached.world.map(()=>({x:0,y:0}));
+ if(p){
+  const A=p.cy*p.zoom,B=p.sy*p.zoom,C=p.sp,D=p.cp*p.zoom;
+  for(let i=0;i<cached.world.length;i++){const v=cached.world[i],q=projected[i],x=v.x-p.x0,y=v.y-p.y0;
+   q.x=p.xBase+x*A-y*B;q.y=p.yBase+(x*B+y*A)*C-(v.z-p.z0)*D}
+ }else cached.world.forEach((v,i)=>Object.assign(projected[i],project(v)));
  for(const face of cached.order){const c=face.center;face.depth=p?((c.x-p.x0)*p.sy+(c.y-p.y0)*p.cy)*p.cp+(c.z-p.z0)*p.sp:project(c).depth}
  cached.order.sort((a,b)=>a.depth-b.depth);
  for(const face of cached.order){
@@ -2177,7 +2190,12 @@ function lavDrawMesh(f){
    const image=scenicImage(face.image);
    if(image.complete&&image.naturalWidth){const a=projected[ids[0]],b=projected[ids[1]],c=projected[ids[3]];ctx.save();ctx.beginPath();ids.forEach((id,i)=>{const q=projected[id];i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});ctx.closePath();ctx.clip();ctx.transform((b.x-a.x)/image.naturalWidth,(b.y-a.y)/image.naturalWidth,(c.x-a.x)/image.naturalHeight,(c.y-a.y)/image.naturalHeight,a.x,a.y);ctx.drawImage(litMaterialTexture(image,face.center),0,0);ctx.restore();continue}
   }
-  ctx.beginPath();ids.forEach((id,i)=>{const q=projected[id];i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});ctx.closePath();ctx.fillStyle=face.color;ctx.fill();if(renderOptions.shadows)surfaceShadows(face.points);if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}
+  const first=projected[ids[0]];
+  if(motion&&ids.length<=4){
+   const b=projected[ids[1]],c=projected[ids[2]];
+   if(Math.abs((b.x-first.x)*(c.y-first.y)-(b.y-first.y)*(c.x-first.x))<.65)continue
+  }
+  ctx.beginPath();ctx.moveTo(first.x,first.y);for(let i=1;i<ids.length;i++){const q=projected[ids[i]];ctx.lineTo(q.x,q.y)}ctx.closePath();ctx.fillStyle=face.color;ctx.fill();if(!motion&&renderOptions.shadows)surfaceShadows(face.points);if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}
  }
  scenicHit(f,f.h*.5);
 }
@@ -2473,7 +2491,7 @@ setupLavanderiaReview();lavSetupMotionResolution();
   $('regieCloudSignOut').disabled=busy;$('regieCloudRefresh').disabled=busy;
   $('regieCloudLoginSubmit').disabled=busy;
   $('regieCloudLoginSubmit').textContent=busy?(signup?'Criando conta…':'Conectando…'):(signup?'Criar minha conta':'Entrar no estúdio');
-  $('regieCloudStatus').textContent=quickSaveError?'Falha ao salvar · tente novamente':savingProject?'Salvando todas as cenas…':bound?`${bound.name} · ${localDirty?'alterações por salvar':'salvo na conta'}`:user?'Ainda não salvo na conta':'Entre para salvar na conta';
+  $('regieCloudStatus').textContent=quickSaveError?quickSaveError:savingProject?'Salvando todas as cenas…':bound?`${bound.name} · ${localDirty?'alterações por salvar':'salvo na conta'}`:user?'Ainda não salvo na conta':'Entre para salvar na conta';
   $('regieSaveGroup').dataset.error=String(!!quickSaveError);
   $('regieSaveProjectLabel').textContent=savingProject?'Salvando…':'Salvar projeto';
   $('regieSaveProject').disabled=busy||MOBILE_VIEWER||!!user&&!access.active;
@@ -2544,20 +2562,30 @@ setupLavanderiaReview();lavSetupMotionResolution();
   try{restoreSnapshot(JSON.stringify(data.state));syncLavanderiaReview();lavViewFocus=scene==='Lavanderia do Pop';resize()}
   catch(e){restoreSnapshot(previous);throw e}
   undoStack.push(previous);updateUndoButton();
-  bound={id:data.id,name:data.name,revision:data.revision,userId:session.user.id};savedSnapshot=stateJSON();workingSnapshot=savedSnapshot;localDirty=false;remember();status();message('Projeto aberto. As cenas estão prontas para editar.');
+  quickSaveError='';bound={id:data.id,name:data.name,revision:data.revision,userId:session.user.id};savedSnapshot=stateJSON();workingSnapshot=savedSnapshot;localDirty=false;remember();status();message('Projeto aberto. As cenas estão prontas para editar.');
  }
  async function save(asNew=false){
   if(!session||MOBILE_VIEWER)return;await requireAccess();
   let name=bound?.name;
   if(asNew||!bound){const input=window.prompt('Nome do projeto:',bound?bound.name+' — cópia':'Projeto RÉGIE');if(input==null)return;name=input.trim();if(!name||name.length>120)throw new Error('Use um nome de 1 a 120 caracteres.')}
-  saveState();const snapshot=stateJSON(),state=JSON.parse(snapshot);validate(state);const serial=authSerial,owner=session.user.id;
+  saveState();const snapshot=lastSnapshot,state=JSON.parse(snapshot);validate(state);const serial=authSerial,owner=session.user.id;
   let query;
   if(asNew||!bound)query=client.from('regie_projects').insert({name,state,user_id:owner});
   else query=client.from('regie_projects').update({state,name}).eq('id',bound.id).eq('user_id',owner).eq('revision',bound.revision);
-  const {data,error}=await query.select('id,name,revision,updated_at');if(error)throw error;
+  let {data,error}=await query.select('id,name,revision,updated_at');if(error)throw error;
   if(serial!==authSerial){message('A conta mudou. Entre novamente e confira seus projetos.',true);return}
-  if(!data?.length)throw Object.assign(new Error('Projeto atualizado em outro acesso.'),{code:'conflict'});
-  const row=data[0];bound={id:row.id,name:row.name,revision:row.revision,userId:owner};savedSnapshot=snapshot;localDirty=stateJSON()!==snapshot;remember();status();message(localDirty?'Versão salva. Há alterações mais recentes neste navegador; clique em “Salvar online” novamente.':'Projeto salvo na conta com todas as cenas.');await list();
+  if(!data?.length){
+   if(!asNew&&bound&&window.confirm('A versão aberta não corresponde mais à da conta. Salvar todas as cenas, inclusive os HTMLs integrados, em uma nova cópia? O projeto anterior será preservado.')){
+    const copyName=name.slice(0,100)+' · cópia '+new Date().toLocaleTimeString('pt-BR');
+    const copy=await client.from('regie_projects').insert({name:copyName,state,user_id:owner}).select('id,name,revision,updated_at');
+    if(copy.error)throw copy.error;
+    if(serial!==authSerial)throw new Error('Conta alterada. Confira seus projetos.');
+    if(!copy.data?.length)throw new Error('A gravação da cópia não foi confirmada.');
+    data=copy.data;
+   }else throw Object.assign(new Error('Projeto atualizado em outro acesso.'),{code:'conflict'});
+  }
+  quickSaveError='';
+  const row=data[0];bound={id:row.id,name:row.name,revision:row.revision,userId:owner};savedSnapshot=snapshot;localDirty=stateJSON()!==snapshot;remember();status();message(localDirty?'Versão salva. Há alterações mais recentes neste navegador; clique em “Salvar online” novamente.':'Projeto salvo na conta com todas as cenas.');if($('regieCloudDialog').open)await list().catch(()=>message('Projeto salvo. Atualize a lista para ver a nova revisão.'));
  }
  function closeDialog(){const d=$('regieCloudDialog');if(typeof d.close==='function')d.close();else d.removeAttribute('open');hidePassword()}
  function hidePassword(){$('regieCloudPassword').value='';$('regieCloudPassword').type='password';$('regieCloudPasswordToggle').textContent='Mostrar';$('regieCloudPasswordToggle').setAttribute('aria-label','Mostrar senha');$('regieCloudPasswordToggle').setAttribute('aria-pressed','false')}
