@@ -227,7 +227,7 @@ body>header{position:sticky;top:0;z-index:40;background:var(--bg)}
 
 .amaran-mount-prompt{grid-column:1/-1;border:1px solid var(--accent);border-radius:7px;padding:10px;margin:6px 0;background:var(--accent2)}.amaran-mount-prompt p{font-size:12px;line-height:1.5;margin:0 0 7px}.amaran-mount-prompt button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:9px 12px;font:inherit;font-weight:650;cursor:pointer}
 </style>
-<meta name="regie-release" content="Beta 08 · 2026-12-14">
+<meta name="regie-release" content="Beta 09 · 2026-12-14">
 <meta name="author" content="Raul Leal">
 <meta name="regie-author-portfolio" content="https://naooseixas.github.io/raulleal/">
 <!-- RÉGIE · Créditos de criação: Raul Leal · https://naooseixas.github.io/raulleal/ -->
@@ -1606,6 +1606,47 @@ function depthCompare(a,b){
  if(af&&bf)return (a.baseZ||0)+(a.h||0)-(b.baseZ||0)-(b.h||0)||String(a.id).localeCompare(String(b.id));
  return drawDepth(a)-drawDepth(b)||String(a.id).localeCompare(String(b.id));
 }
+// Study map only: curtains frame the room, never cut through the set.
+function studioDrape(f){
+ if(f.type==='curtainPanel'||f.type==='curtainL')return true;
+ if(!f.scenicModel)return false;
+ if(/(?:^|[^a-z])(?:cortinas?|curtains?|drapes?)(?=$|[^a-z])/i.test(f.id+' '+(f.label||'')))return true;
+ // Older imports can lose the label. Only infer tall, thin perimeter backdrops.
+ if(f.h<1.8||Math.max(f.w,f.d)<2||Math.min(f.w,f.d)>.18)return false;
+ const a=((f.a||0)+(f.w<f.d?90:0))*Math.PI/180;
+ return Math.abs(Math.sin(a))<.08&&Math.min(Math.abs(f.y),Math.abs(dims.d-f.y))<.25||
+        Math.abs(Math.cos(a))<.08&&Math.min(Math.abs(f.x),Math.abs(dims.w-f.x))<.25
+}
+function mapPaintOrder(items){
+ const backdrop=[],floors=[],drapes=[],solid=[];
+ for(const f of items){
+  if(f.scenicModel?.isBackdrop)backdrop.push(f);
+  else if(FLOOR_SURFACES.has(f.type)||f.scenicModel?.isFloor)floors.push(f);
+  else if(studioDrape(f))drapes.push(f);
+  else solid.push(f);
+ }
+ // Thin rugs can sit slightly below the wood layer in older files.
+ const floorLayer=f=>f.type==='rug'||f.type==='roundRug'||/tapete|rug/i.test(f.id+' '+(f.label||''))?1:0;
+ floors.sort((a,b)=>floorLayer(a)-floorLayer(b)||depthCompare(a,b));
+ drapes.sort(depthCompare);
+ // Compute projected depth just once per object. Keep tabletop props above their support.
+ const depths=new Map(),supports=[];
+ for(const f of solid){
+  depths.set(f,drawDepth(f));
+  if(SUPPORT_TYPES.has(f.type)&&f.h>.08)supports.push(f)
+ }
+ const contacts=solid.filter(f=>f.supportId||f.baseZ>0&&f.scenicModel).sort((a,b)=>(a.baseZ||0)-(b.baseZ||0));
+ for(const f of contacts){
+  const z=(f.baseZ||0)+contactOffset(f);
+  for(const base of supports){
+   if(f===base||base.type==='creator')continue;
+   if(f.supportId?base.id!==f.supportId:Math.abs(supportTop(base)-z)>.012||!overlapsFootprint(f,base))continue;
+   depths.set(f,Math.max(depths.get(f),depths.get(base)+.00001))
+  }
+ }
+ solid.sort((a,b)=>depths.get(a)-depths.get(b)||String(a.id).localeCompare(String(b.id)));
+ return {backdrop,floors,drapes,solid}
+}
 function renderStudioFrameRaw(){
  if(frameRequest){cancelAnimationFrame(frameRequest);frameRequest=0}
  if(!captureSize&&document.querySelector('#mapWorkspace')?.hidden)return;
@@ -1613,12 +1654,12 @@ function renderStudioFrameRaw(){
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.restore();
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';ctx.lineWidth=1;ctx.lineCap='butt';ctx.lineJoin='round';
  hits=[];const items=[...new Set([...fixed,...scenarios[scene]])].map(prepare);renderFrame=prepareRenderFrame(items);activeRenderObject=null;
- if(captureSize){ctx.fillStyle=getCSS('--panel');ctx.fillRect(0,0,captureSize.w,captureSize.h)}room();for(const f of items.filter(f=>f.scenicModel?.isBackdrop)){activeRenderObject=f;paintWithVisibility(f,()=>fixture(f))}const floors=items.filter(f=>(FLOOR_SURFACES.has(f.type)||f.scenicModel?.isFloor===true)).sort(depthCompare);
- for(const f of floors){activeRenderObject=f;paintWithVisibility(f,()=>fixture(f))}
+ if(captureSize){ctx.fillStyle=getCSS('--panel');ctx.fillRect(0,0,captureSize.w,captureSize.h)}room();
+ const {backdrop,floors,drapes,solid}=mapPaintOrder(items);
+ for(const group of [backdrop,floors,drapes])for(const f of group){activeRenderObject=f;paintWithVisibility(f,()=>fixture(f))}
  for(const item of items)studioContact(item);
  // Beam guides precede solid objects and never duplicate their bodies.
  if(renderOptions.beams){activeRenderObject=null;for(const f of items){if(TYPES[f.type]?.category||f.type==='creator')continue;paintWithVisibility(f,()=>{const p=lightOrigin(f);drawBeam(f,p,project(p),f.a*Math.PI/180)})}}
- const solid=items.filter(f=>!(FLOOR_SURFACES.has(f.type)||f.scenicModel?.isFloor===true)&&!f.scenicModel?.isBackdrop).sort(depthCompare);
  for(const f of solid){activeRenderObject=f;paintWithVisibility(f,()=>fixture(f))}
  activeRenderObject=null;
  drawCameraDirectionGuide();
@@ -2258,10 +2299,12 @@ function lavDrawMesh(f){
   for(let i=0;i<cached.world.length;i++){const v=cached.world[i],q=projected[i],x=v.x-p.x0,y=v.y-p.y0;
    q.x=p.xBase+x*A-y*B;q.y=p.yBase+(x*B+y*A)*C-(v.z-p.z0)*D}
  }else cached.world.forEach((v,i)=>Object.assign(projected[i],project(v)));
- const order=motion?(cached.motionOrder??=[]):cached.order;
- if(motion)order.length=0;
- for(const face of motion?cached.faces:order){
-  if(motion){
+ // Small props and narrow details must not lose every face when zoomed out.
+ const simplify=motion&&cached.faces.length>80&&Math.max(f.w,f.d,f.h)*zoom>48;
+ const order=simplify?(cached.motionOrder??=[]):cached.order;
+ if(simplify)order.length=0;
+ for(const face of simplify?cached.faces:order){
+  if(simplify){
    const ids=face.ids;
    if(!face.image&&ids.length<=4){
     const a=projected[ids[0]],b=projected[ids[1]],c=projected[ids[2]];
@@ -2270,6 +2313,9 @@ function lavDrawMesh(f){
    order.push(face)
   }
   const c=face.center;face.depth=p?((c.x-p.x0)*p.sy+(c.y-p.y0)*p.cy)*p.cp+(c.z-p.z0)*p.sp:project(c).depth
+ }
+ if(simplify&&!order.length){
+  for(const face of cached.faces){face.depth=project(face.center).depth;order.push(face)}
  }
  order.sort((a,b)=>a.depth-b.depth);
  for(const face of order){
