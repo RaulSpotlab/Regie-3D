@@ -243,7 +243,7 @@ body>header{position:sticky;top:0;z-index:40;background:var(--bg)}
 
 .amaran-mount-prompt{grid-column:1/-1;border:1px solid var(--accent);border-radius:7px;padding:10px;margin:6px 0;background:var(--accent2)}.amaran-mount-prompt p{font-size:12px;line-height:1.5;margin:0 0 7px}.amaran-mount-prompt button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:9px 12px;font:inherit;font-weight:650;cursor:pointer}
 </style>
-<meta name="regie-release" content="Beta 12 · 2026-12-15">
+<meta name="regie-release" content="Beta 13 · 2026-12-15">
 <meta name="author" content="Raul Leal">
 <meta name="regie-author-portfolio" content="https://naooseixas.github.io/raulleal/">
 <!-- RÉGIE · Créditos de criação: Raul Leal · https://naooseixas.github.io/raulleal/ -->
@@ -273,6 +273,17 @@ body>header{position:sticky;top:0;z-index:40;background:var(--bg)}
 #regieCameraPreview.camera-expanded #cameraPreviewInfo{font-size:clamp(11px,1.25vw,16px);left:12px;bottom:12px}
 #regieCameraPreview.camera-expanded canvas{outline:none}
 body:has(#regieCameraPreview.camera-expanded){overflow:hidden}
+</style><style id="regieCameraNames">
+#fixture .camera-name-field label{color:var(--muted);font-size:12px;margin-bottom:4px}
+#fixture #camera-name{font-weight:600;font-size:15px;background:var(--bg)}
+#regieCameraPreview .camera-title-edit::before{content:"";width:21px;height:24px;flex:none;cursor:move;background:radial-gradient(circle,var(--muted) 1px,transparent 1.5px) 0 0/7px 8px;opacity:.8}
+#regieCameraPreview .camera-title-edit{display:flex;align-items:center;min-width:0;flex:1;gap:2px}
+#regieCameraPreview #previewName{width:0;flex:1;min-width:0;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--fg);font:inherit;font-size:14px;font-weight:650;text-overflow:ellipsis;padding:3px 4px}
+#regieCameraPreview #previewName:hover{border-color:var(--line);cursor:text}
+#regieCameraPreview #previewName:focus,#fixture #camera-name:focus{outline:1px solid var(--accent);background:var(--bg);text-overflow:clip}
+#regieCameraPreview .camera-title-edit button{display:grid;place-items:center;flex:none;padding:4px;color:var(--accent);border-radius:4px}
+#regieCameraPreview .camera-title-edit button:hover{background:var(--accent2)}
+#regieCameraPreview .camera-preview-heading{min-width:0}
 </style></head>
 <body>
 <header><div><h1>RÉGIE · Studio 3D</h1><div class="regie-author-credit">Desenvolvido e Criado por <a href="https://naooseixas.github.io/raulleal/" target="_blank" rel="noopener noreferrer">Raul Leal</a></div><p>51,11 m² · 7.72 × 6.62 m · grid operacional 5 × 6</p></div><p hidden id="sceneSummary">A La Crime · 11 luzes · 8 itens cenográficos · 1 câmeras · 1 Meccha</p><span id="modeBadge" role="status"></span><div id="uxHead"><strong id="uxScene"></strong><span id="uxState" role="status"></span></div><div id="regieSaveGroup"><button id="regieSaveProject" type="button" title="Salvar todas as cenas na sua conta"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg><span id="regieSaveProjectLabel">Salvar projeto</span></button><span id="regieCloudStatus" role="status" aria-live="polite">Salvo neste navegador</span></div><button class="uxBtn" id="uxRecord">Registrar montagem</button><button class="uxBtn" id="uxHistory">Histórico</button><details class="uxMenu"><summary>Projeto</summary><div class="app-modes"><label for="themeMode">Tema</label><select id="themeMode" aria-label="Tema de exibição"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select><button id="fullscreenMode" type="button" aria-pressed="false">Tela cheia</button><button id="saveHtml" type="button" title="Salvar uma cópia HTML com todas as cenas" aria-keyshortcuts="Control+s Meta+s">Salvar HTML</button><button id="shareWorkspace" type="button">Baixar HTML</button><button id="regieCloudButton" type="button">Entrar / Meus projetos</button><span id="htmlSaveStatus" class="html-save-status" role="status" aria-live="polite">Ctrl+S / ⌘S · salvar alterações no HTML</span></div></details></header>
@@ -1153,7 +1164,7 @@ function selectFixture(f){
  const scenicControls=isScenic?`${slider('Largura','w',.10,dims.w,.01,' m')}${slider('Profundidade','d',.05,dims.d,.01,' m')}${slider('Altura','h',.05,3,.01,' m')}`:'';
  const cameraControls=isCamera?`<div class="control full"><button type="button" id="camera-open-preview">Ver enquadramento da câmera</button><button id="cameraPhotos" type="button">Fotos desta câmera</button><p class="status">Duplo clique no equipamento do mapa para abrir a prévia flutuante.</p></div>${slider('Altura da câmera · ballhead','z',.45,2.50,.01,' m')}`:'';
  const cameraInfo=isCamera?`<details class="equipment-info camera-info" open><summary>Ficha da câmera · ${esc(f.cameraName||'Cam')}</summary><div class="equipment-info-fields">
- <div class="control"><label for="camera-name">Câmera</label><input id="camera-name" type="text" maxlength="40" value="${esc(f.cameraName||'')}" placeholder="Cam1"></div>
+ <div class="control"><label for="camera-name">Nome da câmera</label><input id="camera-name" type="text" maxlength="40" value="${esc(f.cameraName||'')}" placeholder="Cam1"></div>
  <div class="control"><label for="camera-subject">Personagem</label><input id="camera-subject" type="text" maxlength="100" value="${esc(f.cameraSubject||'')}" placeholder="Entrevistado"></div>
  <div class="control wide"><label for="camera-shot">Plano</label><input id="camera-shot" type="text" maxlength="120" value="${esc(f.cameraShot||'')}" placeholder="Big close-up (primeiríssimo plano)"></div>
  <div class="control"><label for="camera-aperture">Abertura</label><input id="camera-aperture" type="text" maxlength="32" value="${esc(f.cameraAperture||'')}" placeholder="4.0f"></div>
@@ -1190,8 +1201,9 @@ function selectFixture(f){
  if(isCamera){
   document.querySelector('#camera-open-preview').onclick=()=>openCameraPreview(f);document.querySelector('#cameraPhotos').onclick=()=>window.regieCameraPhotos?.(f);
   document.querySelector('#camera-teleprompter').onchange=event=>{f.cameraTeleprompter=event.target.value==='true';saveState();draw()};
-  const fields={name:'cameraName',subject:'cameraSubject',shot:'cameraShot',aperture:'cameraAperture','dynamic-range':'cameraDynamicRange',lens:'cameraLens',fps:'cameraFps',hood:'cameraHood'};
-  Object.entries(fields).forEach(([id,key])=>{document.querySelector('#camera-'+id).oninput=e=>{if(id==='lens')delete f.cameraFocalMm;f[key]=id==='fps'?(e.target.value===''?'':Math.max(1,Math.min(240,Number(e.target.value)||1))):e.target.value;saveState();if(id==='name')renderSceneItemList()}});
+  window.regieCameraPreview.bindCameraName(document.querySelector('#camera-name'),()=>selected);
+  const fields={subject:'cameraSubject',shot:'cameraShot',aperture:'cameraAperture','dynamic-range':'cameraDynamicRange',lens:'cameraLens',fps:'cameraFps',hood:'cameraHood'};
+  Object.entries(fields).forEach(([id,key])=>{document.querySelector('#camera-'+id).oninput=e=>{if(id==='lens')delete f.cameraFocalMm;f[key]=id==='fps'?(e.target.value===''?'':Math.max(1,Math.min(240,Number(e.target.value)||1))):e.target.value;saveState()}});
   for(const [id,label,key,type]of CAMERA_EXTRA_FIELDS){const input=document.querySelector('#camera-'+id);input.oninput=()=>{if(type==='number'&&input.value!==''&&!Number.isFinite(Number(input.value)))return;f[key]=type==='number'&&input.value!==''?Number(input.value):input.value;saveState()};}
 window.regieCameraPreview?.bindExposure(f);
   const cm=document.querySelector('#camera-height-cm');
@@ -2239,7 +2251,11 @@ selectFixture=function(f){scenicBaseSelectFixture(f);enhanceSelectedFixture(f)};
 function enhanceSelectedFixture(f){
  const root=document.getElementById('fixture');if(!root)return;const card=root.closest('.card');if(card)card.classList.add('selection-card');
  if(MOBILE_VIEWER)return;root.querySelector('.quick-inspector')?.remove();const panel=document.createElement('div');panel.className='quick-inspector';const scenic=TYPES[f.type]?.category==='scenic'||f.type==='creator'||f.type==='console',camera=TYPES[f.type]?.category==='camera';
- const header=document.createElement('div');header.className='selection-summary';const title=document.createElement('strong');title.textContent=f.label||f.cameraName||TYPES[f.type]?.name||f.id;const meta=document.createElement('span');meta.textContent=f.id;header.append(title,meta);panel.append(header);const mountPrompt=root.querySelector('#amaranMountPrompt');if(mountPrompt)panel.append(mountPrompt);
+ const header=document.createElement('div');header.className='selection-summary';const title=document.createElement('strong');title.textContent=f.label||f.cameraName||TYPES[f.type]?.name||f.id;const meta=document.createElement('span');meta.textContent=f.id;header.append(title,meta);panel.append(header);
+ if(camera){
+  const field=root.querySelector('#camera-name').parentElement;
+  field.className='camera-name-field';title.replaceWith(field)
+ }const mountPrompt=root.querySelector('#amaranMountPrompt');if(mountPrompt)panel.append(mountPrompt);
  if(TYPES[f.type]?.category==='scenic'){const label=document.createElement('label');label.textContent='Nome do elemento';const input=document.createElement('input');input.value=f.label||'';input.placeholder=TYPES[f.type]?.name||f.id;input.setAttribute('aria-label','Nome do elemento');input.onchange=()=>{f.label=input.value.trim().slice(0,100);saveState();renderSceneItemList();header.firstChild.textContent=f.label||TYPES[f.type]?.name};label.append(input);panel.append(label)}
  const grid=document.createElement('div');grid.className='quick-grid';
  function number(label,key,min,max,step=.01){const wrap=document.createElement('label');wrap.textContent=label;const input=document.createElement('input');input.type='number';input.min=min;input.max=max;input.step=step;input.value=Number(f[key]??0).toFixed(step<1?2:0);input.setAttribute('aria-label',label);input.onchange=()=>{const n=Number(input.value);if(input.value===''||!Number.isFinite(n)||n<min||n>max){input.value=f[key]??0;return}f[key]=n;if(f.surfaceAttachment&&['x','y','z','a'].includes(key))updateAmaranAttachmentOffset(f);if(f.mount==='grid'&&['x','y'].includes(key))snapGridFixture(f);if(key==='baseZ')delete f.supportId;saveState();updateSummary();updateOrganicReadout(f);draw();const organic=document.querySelector('#organic-'+key);if(organic)organic.value=f[key];const organicValue=document.querySelector('#organic-'+key+'-value');if(organicValue)organicValue.textContent=Math.round(f[key])+'°';const cm=document.getElementById('camera-height-cm');if(camera&&key==='z'&&cm)cm.value=Math.round(f.z*100);const old=document.querySelector('#ctl-'+key);if(old)old.value=f[key];};input.oninput=input.onchange;wrap.append(input);grid.append(wrap)}
@@ -2824,8 +2840,8 @@ setupLavanderiaReview();lavSetupMotionResolution();
   screen.addEventListener('keyup',event=>{if(event.key.startsWith('Arrow'))finishKeyboard()});screen.addEventListener('blur',finishKeyboard);
   const gestureHint=document.createElement('p');gestureHint.className='camera-preview-note';gestureHint.textContent='Arraste para apontar ou use as setas. Duplo clique para tela cheia · Esc para voltar.';panel.querySelector('.camera-preview-picture').after(gestureHint);
 
-  let move=null;const heading=panel.querySelector('.camera-preview-heading');heading.onpointerdown=e=>{if(e.target.closest('button'))return;manualPosition=true;const box=panel.getBoundingClientRect();move={x:e.clientX,y:e.clientY,left:box.left,top:box.top};heading.setPointerCapture(e.pointerId)};heading.onpointermove=e=>{if(move){panel.style.left=Math.max(8,Math.min(innerWidth-panel.offsetWidth-8,move.left+e.clientX-move.x))+'px';panel.style.top=Math.max(8,Math.min(innerHeight-80,move.top+e.clientY-move.y))+'px'}};heading.onpointerup=()=>move=null;bindPicture(()=>aimDrag?.moved);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden&&!document.querySelector('dialog[open]')){e.stopImmediatePropagation();e.preventDefault();if(!e.repeat){if(expanded)leavePicture();else close()}}},true);window.addEventListener('resize',()=>{if(!expanded){manualPosition=false;position()}});
+  let move=null;const heading=panel.querySelector('.camera-preview-heading');heading.onpointerdown=e=>{if(e.target.closest('button,input'))return;manualPosition=true;const box=panel.getBoundingClientRect();move={x:e.clientX,y:e.clientY,left:box.left,top:box.top};heading.setPointerCapture(e.pointerId)};heading.onpointermove=e=>{if(move){panel.style.left=Math.max(8,Math.min(innerWidth-panel.offsetWidth-8,move.left+e.clientX-move.x))+'px';panel.style.top=Math.max(8,Math.min(innerHeight-80,move.top+e.clientY-move.y))+'px'}};heading.onpointerup=()=>move=null;bindPicture(()=>aimDrag?.moved);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.target?.dataset?.cameraName&&!panel.hidden&&!document.querySelector('dialog[open]')){e.stopImmediatePropagation();e.preventDefault();if(!e.repeat){if(expanded)leavePicture();else close()}}},true);window.addEventListener('resize',()=>{if(!expanded){manualPosition=false;position()}});
  }
  let expanded=false,oldScroll=0;
  function expandPicture(value){
@@ -2857,6 +2873,48 @@ setupLavanderiaReview();lavSetupMotionResolution();
    try{Promise.resolve(enter.call(panel)).catch(()=>{})}catch{}
   }
  }
+ // Keep the camera ID stable: photos, supports and project exports refer to it.
+ function bindCameraName(input,getCamera){
+  let target=null,original='';
+  input.maxLength=40;input.autocomplete='off';input.spellcheck=false;
+  input.dataset.cameraName='true';
+  input.onfocus=()=>{
+   target=getCamera();original=target?.cameraName||'';
+   input.value=original;input.select()
+  };
+  input.onkeydown=e=>{
+   if(e.isComposing)return;
+   if(e.key==='Enter'||e.key==='Escape'){
+    e.preventDefault();e.stopPropagation();
+    if(e.key==='Escape')input.value=original;
+    input.blur()
+   }
+  };
+  input.onblur=()=>{
+   const f=target;target=null;
+   if(!f||MOBILE_VIEWER||getCamera()!==f||(!fixed.includes(f)&&!scenarios[scene]?.includes(f)))return;
+   const name=input.value.trim().replace(/\s+/g,' ')||original||nextCameraName(f);
+   input.value=name;
+   if(name===f.cameraName)return;
+   f.cameraName=name;
+   if(selected===f){
+    const field=document.getElementById('camera-name'),heading=document.querySelector('#fixture .camera-info summary');
+    if(field)field.value=name;
+    if(heading)heading.textContent='Ficha da câmera · '+name;
+   }
+   renderSceneItemList();
+   if(panel&&!panel.hidden&&activeScene===scene&&source()===f)sync();
+   skipRebuild=true;try{saveState()}finally{skipRebuild=false}
+  }
+ }
+ function previewName(){
+  const box=document.createElement('div');box.className='camera-title-edit';
+  box.innerHTML='<input id="previewName" aria-label="Nome da câmera" title="Nome da câmera · Enter para confirmar, Esc para cancelar"><button type="button" aria-label="Renomear câmera" title="Renomear câmera"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l4 4M4 15L17 2a1.5 1.5 0 012 0l3 3a1.5 1.5 0 010 2L9 20l-6 1z"/></svg></button>';
+  const input=box.firstChild;
+  bindCameraName(input,source);
+  box.lastChild.onclick=()=>{input.focus();input.select()};
+  title.hidden=true;title.after(box)
+ }
  function bindPicture(dragged){
   const picture=screen.parentElement;
   const button=document.createElement('button');
@@ -2882,7 +2940,7 @@ setupLavanderiaReview();lavSetupMotionResolution();
   if(!MOBILE_VIEWER){
    const photos=document.createElement('button');photos.type='button';photos.id='previewPhotos';
    photos.textContent='Fotos desta câmera';photos.onclick=()=>window.regieCameraPhotos?.(source());
-   panel.querySelector('.camera-preview-heading strong').after(photos)
+   title.after(photos);previewName()
   }
  }
  let aiming=false,refine=0;
@@ -2891,7 +2949,10 @@ setupLavanderiaReview();lavSetupMotionResolution();
   if(value&&!screen.classList.contains('is-aiming'))refine=setTimeout(()=>{aiming=false;queue()},250);
  }
  function label(node,value){if(node.textContent!==value)node.textContent=value}
- function sync(){if(!source())return;const f=settings();label(title,(f.cameraName||f.id)+' · Prévia');const values={previewFocal:cameraFocalLength(f),previewFocalRange:cameraFocalLength(f),previewAperture:cameraApertureNumber(f),previewFocus:Number(cameraFocusDistance(f).toFixed(2)),previewPan:Math.round(((f.a||0)%360+360)%360*100)/100,previewTilt:Math.round((f.cameraTiltDeg||0)*100)/100,previewSensor:f.cameraPreviewSensor||'super35'};for(const[id,value]of Object.entries(values)){const input=panel.querySelector('#'+id);if(document.activeElement!==input&&input.value!==String(value))input.value=value}syncExposureFields(source(),document.activeElement)}
+ function sync(){if(!source())return;const f=settings();label(title,(f.cameraName||f.id)+' · Prévia');
+  const field=panel.querySelector('#previewName');
+  if(field&&field!==document.activeElement){field.value=f.cameraName||f.id;field.title=field.value+' · Clique para renomear'}
+  const values={previewFocal:cameraFocalLength(f),previewFocalRange:cameraFocalLength(f),previewAperture:cameraApertureNumber(f),previewFocus:Number(cameraFocusDistance(f).toFixed(2)),previewPan:Math.round(((f.a||0)%360+360)%360*100)/100,previewTilt:Math.round((f.cameraTiltDeg||0)*100)/100,previewSensor:f.cameraPreviewSensor||'super35'};for(const[id,value]of Object.entries(values)){const input=panel.querySelector('#'+id);if(document.activeElement!==input&&input.value!==String(value))input.value=value}syncExposureFields(source(),document.activeElement)}
  function change(patch,commit){if(Object.hasOwn(patch,'cameraAperture'))patch.cameraAperture='f/'+cameraApertureNumber({cameraAperture:patch.cameraAperture});Object.assign(overrides,patch);
   if(commit&&aiming){
    clearTimeout(refine);refine=setTimeout(()=>{aiming=false;queue()},80);
@@ -2945,7 +3006,7 @@ setupLavanderiaReview();lavSetupMotionResolution();
    }finally{engine.dispose();target.width=target.height=1}
   }
  }
- window.regieCameraPreview={open,close,pdfFrames,bindExposure,effectiveCamera:f=>panel&&!panel.hidden&&scene===activeScene&&f===source()?settings():f,currentCamera:()=>panel&&!panel.hidden&&scene===activeScene?source():null,refresh:()=>queue(true),pose:()=>source()?cameraViewPose(settings()):null,renderer:()=>renderer?.type};
+ window.regieCameraPreview={open,close,pdfFrames,bindCameraName,bindExposure,effectiveCamera:f=>panel&&!panel.hidden&&scene===activeScene&&f===source()?settings():f,currentCamera:()=>panel&&!panel.hidden&&scene===activeScene?source():null,refresh:()=>queue(true),pose:()=>source()?cameraViewPose(settings()):null,renderer:()=>renderer?.type};
 })();
 // END CAMERA PERSPECTIVE PREVIEW
 
