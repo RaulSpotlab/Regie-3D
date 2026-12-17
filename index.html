@@ -243,7 +243,7 @@ body>header{position:sticky;top:0;z-index:40;background:var(--bg)}
 
 .amaran-mount-prompt{grid-column:1/-1;border:1px solid var(--accent);border-radius:7px;padding:10px;margin:6px 0;background:var(--accent2)}.amaran-mount-prompt p{font-size:12px;line-height:1.5;margin:0 0 7px}.amaran-mount-prompt button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:9px 12px;font:inherit;font-weight:650;cursor:pointer}
 </style>
-<meta name="regie-release" content="Beta 16 · 2026-12-17">
+<meta name="regie-release" content="Beta 17 · 2026-12-17">
 <meta name="author" content="Raul Leal">
 <meta name="regie-author-portfolio" content="https://naooseixas.github.io/raulleal/">
 <!-- RÉGIE · Créditos de criação: Raul Leal · https://naooseixas.github.io/raulleal/ -->
@@ -359,6 +359,25 @@ html.contrast15 :focus-visible{outline:3px solid var(--accent);outline-offset:2p
 #amaranMountPrompt small{font-size:11px;line-height:1.4;color:var(--muted)}
 #amaranMountPrompt .control label{font-size:12px}
 #fixture .organic-axes[hidden],#fixture .control[hidden]{display:none}
+</style><style id="projectActions17">#regieCloudList .prActions{display:flex;align-items:center;gap:7px;flex:none}
+#regieCloudDialog .prActions button{font-size:13px;padding:9px 13px}
+#regieCloudDialog .prActions .prRemove{border-color:#f493865c;color:#ffb4a8;background:transparent}
+#regieCloudDialog .prActions .prRemove:hover:not(:disabled){background:#ed80621f}
+#regieCloudDialog #regieCloudList [aria-current=true] strong:after{content:"Em edição";display:inline-block;color:#b7e4bd;font-size:11px;margin-left:8px;background:#b7e4bd14;padding:3px 7px;border-radius:6px}
+#projectRemove{width:min(435px,92vw);box-sizing:border-box;padding:25px;border-radius:18px;border:1px solid #ffffff26;background:#12251e;color:#f5fbf8;box-shadow:0 20px 60px #0006;font:14px/1.5 system-ui;color-scheme:dark}
+#projectRemove::backdrop{background:#030d09b8}
+#projectRemove h2{font-size:21px;margin:0 0 14px}
+#projectRemove strong{overflow-wrap:anywhere}
+#projectRemove small{display:block;color:#a3beb2;margin-top:2px}
+#projectRemove p{color:#d4e3dc}
+#projectRemove label:not([hidden]){display:flex;align-items:flex-start;gap:8px;padding:12px;background:#ffffff09;border-radius:8px;cursor:pointer}
+#projectRemove input{accent-color:#b7e4bd;flex:none;width:16px;height:16px;margin:2px 0}
+#projectRemove #prHint{font-size:13px;color:#adc7ba;margin-top:9px}
+#projectRemove div{display:flex;justify-content:flex-end;gap:9px;margin-top:24px;flex-wrap:wrap}
+#projectRemove button{background:transparent;color:#eff7f0;border-radius:9px;padding:10px 14px;font-weight:600;cursor:pointer;border:1px solid #ffffff40}
+#projectRemove #prConfirm{background:#ffa392;color:#34160f;border-color:transparent}
+#projectRemove button:focus-visible{outline:2px solid #b7e4bd;outline-offset:3px}
+@media(max-width:520px){#regieCloudDialog[data-view="projects"] .login-card{padding:18px}#regieCloudDialog #regieCloudList li{flex-wrap:wrap;gap:9px}#regieCloudList .prActions{width:100%;justify-content:flex-end}}
 </style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;pointer-events:none" width="0" height="0" aria-hidden="true"><defs>
@@ -2027,7 +2046,7 @@ window.addEventListener('pagehide',flushSliderSave);
 document.addEventListener('change',flushSliderSave);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSliderSave()});
 function saveState(){if(MOBILE_VIEWER)return;clearTimeout(sliderSaveTimer);sliderSaveTimer=0;const current=stateJSON();if(historyReady&&lastSnapshot&&current!==lastSnapshot){pushRevision(lastSnapshot)}lastSnapshot=current;storageSet(current);updateUndoButton();notifyParentStudio();updateHTMLSaveStatus()}
-function loadState(){const embedded=readEmbeddedState();if(embedded?._shareId)storageKey='studio3d-share-'+String(embedded._shareId).replace(/[^a-zA-Z0-9_-]/g,'');let data=null;try{const saved=storageGet();data=saved?JSON.parse(saved):embedded}catch(e){console.warn('Estado local ignorado',e);data=embedded}data=mergeDefaultPreset(data,embedded);appliedPresetRevision=data?.presetRevision||STUDIO_PRESET_REVISION;try{if(data){scenePhotos=JSON.parse(JSON.stringify(data.scenePhotos||{}));if(data.diamond)diamondMeta=data.diamond;loadIntegratedPages(data.integratedPages);fixed.splice(0,fixed.length,...(data.fixed||fixed));if(data.scenarios){if((data.schemaVersion||0)>=4)Object.keys(scenarios).forEach(k=>delete scenarios[k]);Object.entries(data.scenarios).forEach(([name,items])=>{if(scenarios[name])scenarios[name].splice(0,scenarios[name].length,...items);else scenarios[name]=items})}Object.assign(dims,{cornerRadii:null},data.dims||{});Object.assign(blackouts,data.blackouts||{});Object.assign(renderOptions,data.renderOptions||{});if(data.scene&&scenarios[data.scene])scene=data.scene;loadNativeRooms(data);if((data.schemaVersion||0)<4&&scenarios['Juro Que Julgo']){const ids=new Set(scenarios['Juro Que Julgo'].map(x=>x.id));JURO_SCENERY.forEach(x=>{if(!ids.has(x.id))scenarios['Juro Que Julgo'].push({...x})})}if((data.schemaVersion||0)<5&&scenarios['Fundo Falso']){const board=scenarios['Fundo Falso'].find(x=>x.id==='CEN-01');if(board)Object.assign(board,{x:1.20,y:3.20,a:90,positionVersion:3})}migrateStudioModules(data.schemaVersion||0);migrateSpotclub(data.schemaVersion||0);prepareNativeScenes();ensureCameraNames();migratePhysicalContacts(data.schemaVersion||0)}else{prepareNativeScenes();ensureCameraNames();migratePhysicalContacts(0)}}catch(e){console.warn('Estado incorporado ignorado',e)}lastSnapshot=stateJSON();historyReady=true;storageSet(lastSnapshot)}
+function loadState(){const embedded=readEmbeddedState();if(embedded?._shareId)storageKey='studio3d-share-'+String(embedded._shareId).replace(/[^a-zA-Z0-9_-]/g,'');let data=null;try{const saved=storageGet();data=saved?JSON.parse(saved):embedded}catch(e){console.warn('Estado local ignorado',e);data=embedded}data=mergeDefaultPreset(data,embedded);appliedPresetRevision=data?.presetRevision||STUDIO_PRESET_REVISION;try{if(data){scenePhotos=JSON.parse(JSON.stringify(data.scenePhotos||{}));if(data.diamond)diamondMeta=data.diamond;loadIntegratedPages(data.integratedPages);fixed.splice(0,fixed.length,...(data.fixed||fixed));if(data.scenarios){if((data.schemaVersion||0)>=4)Object.keys(scenarios).forEach(k=>delete scenarios[k]);Object.entries(data.scenarios).forEach(([name,items])=>{if(scenarios[name])scenarios[name].splice(0,scenarios[name].length,...items);else scenarios[name]=items})}Object.assign(dims,{cornerRadii:null},data.dims||{});Object.assign(blackouts,data.blackouts||{});Object.assign(renderOptions,data.renderOptions||{});if(data.scene&&scenarios[data.scene])scene=data.scene;loadNativeRooms(data);if((data.schemaVersion||0)<4&&scenarios['Juro Que Julgo']){const ids=new Set(scenarios['Juro Que Julgo'].map(x=>x.id));JURO_SCENERY.forEach(x=>{if(!ids.has(x.id))scenarios['Juro Que Julgo'].push({...x})})}if((data.schemaVersion||0)<5&&scenarios['Fundo Falso']){const board=scenarios['Fundo Falso'].find(x=>x.id==='CEN-01');if(board)Object.assign(board,{x:1.20,y:3.20,a:90,positionVersion:3})}migrateStudioModules(data.schemaVersion||0);migrateSpotclub(data.schemaVersion||0);prepareNativeScenes();ensureCameraNames();migratePhysicalContacts(data.schemaVersion||0)}else{prepareNativeScenes();ensureCameraNames();migratePhysicalContacts(0)}}catch(e){console.warn('Estado incorporado ignorado',e)}lastSnapshot=stateJSON();historyReady=true;if(storageGet()!==null)storageSet(lastSnapshot)}
 function restoreSnapshot(json){const data=JSON.parse(json);scenePhotos=JSON.parse(JSON.stringify(data.scenePhotos||{}));if(data.diamond)diamondMeta=data.diamond;historyReady=false;loadIntegratedPages(data.integratedPages);fixed.splice(0,fixed.length,...data.fixed);Object.keys(scenarios).forEach(k=>delete scenarios[k]);Object.entries(data.scenarios).forEach(([k,v])=>scenarios[k]=v);Object.assign(dims,{cornerRadii:null},data.dims);Object.keys(blackouts).forEach(k=>delete blackouts[k]);Object.assign(blackouts,data.blackouts||{});Object.assign(renderOptions,data.renderOptions||{});scene=scenarios[data.scene]?data.scene:Object.keys(scenarios)[0];prepareNativeScenes();ensureCameraNames();lastSnapshot=stateJSON();storageSet(lastSnapshot);historyReady=true;clearSelection();['w','d','h','gh'].forEach(k=>document.querySelector('#'+k).value=dims[k]);renderSceneButtons();updateSummary();updateUndoButton();updateBlackoutButton();updateRenderButtons();renderWorkspaceTabs();draw();notifyParentStudio();updateHTMLSaveStatus()}
 function currentSceneExportState(state){
  const name=state.scene;
@@ -3920,6 +3939,7 @@ setupLavanderiaReview();lavSetupMotionResolution();
   $('regieAuthSwitchHint').textContent=signup?'Já tem uma conta?':'Ainda não tem conta?';
   $('regieAuthSwitch').textContent=signup?'Entrar':'Criar conta';$('regieAuthSwitch').disabled=busy;
   $('regieCloudSave').disabled=busy||!user||!access.active||MOBILE_VIEWER;$('regieCloudSaveAs').disabled=busy||!user||!access.active||MOBILE_VIEWER;
+  for(const b of $('regieCloudList').querySelectorAll('button'))b.disabled=busy||!access.active;
   $('regieCloudSignOut').disabled=busy;$('regieCloudRefresh').disabled=busy;
   $('regieCloudLoginSubmit').disabled=busy;
   $('regieCloudLoginSubmit').textContent=busy?(signup?'Criando conta…':'Conectando…'):(signup?'Criar minha conta':'Entrar no estúdio');
@@ -3935,7 +3955,7 @@ setupLavanderiaReview();lavSetupMotionResolution();
  function applySession(next){
   const changed=session?.user.id!==next?.user.id;
   session=next;
-  if(changed){access={active:false,admin:false,status:session?'checking':'signed_out'};accessOwner=null;accessFlight=null;authSerial++;bound=null;savedSnapshot=null;localDirty=false;
+  if(changed){$('projectRemove')?.close();access={active:false,admin:false,status:session?'checking':'signed_out'};accessOwner=null;accessFlight=null;authSerial++;bound=null;savedSnapshot=null;localDirty=false;
    if(session){try{const b=JSON.parse(localStorage.getItem(bindingKey()));if(b?.userId===session.user.id&&typeof b.id==='string'&&Number.isInteger(b.revision)){bound=b;localDirty=true}}catch{}}
    $('regieCloudList').replaceChildren();
   }
@@ -3970,6 +3990,72 @@ setupLavanderiaReview();lavSetupMotionResolution();
  function validate(data){
   if(!data||data.schemaVersion!==22||!data.scenarios||typeof data.scenarios!=='object'||Array.isArray(data.scenarios)||!Object.keys(data.scenarios).length||!Object.values(data.scenarios).every(Array.isArray)||!Array.isArray(data.fixed)||!data.dims||!['w','d','h','gh'].every(k=>Number.isFinite(data.dims[k])&&data.dims[k]>0)||typeof data.scene!=='string')throw new Error('O projeto salvo não tem um formato compatível.');
  }
+ function currentProject(id,owner){return bound?.id===id&&bound.userId===owner}
+ function storedBinding(key){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
+ function canRemoveDraft(id,owner,key){
+  const link=storedBinding(key);
+  if(!currentProject(id,owner)||link?.id!==id||link.userId!==owner||link.revision!==bound.revision)return false;
+  try{return localStorage.getItem(storageKey)===lastSnapshot}catch{return false}
+ }
+ function confirmRemoval(row,owner,serial,source){
+  if(busy||MOBILE_VIEWER||!access.active||serial!==authSerial||owner!==session?.user.id)return;
+  flushSliderSave();
+  const active=currentProject(row.id,owner),key=bindingKey();
+  const dialog=document.createElement('dialog');
+  dialog.id='projectRemove';dialog.setAttribute('aria-labelledby','prTitle');dialog.setAttribute('aria-describedby','prName prWarning');
+  dialog.innerHTML='<h2 id="prTitle">Excluir projeto?</h2><strong id="prName"></strong><small id="prDate"></small><p id="prWarning">Todas as cenas, fotos e montagens deste projeto serão excluídas da conta. Esta ação não pode ser desfeita.</p><label hidden><input type="checkbox" id="prLocal"><span>Limpar também o rascunho deste navegador</span></label><p id="prHint"></p><div><button type="button" id="prCancel" autofocus>Cancelar</button><button type="button" id="prConfirm">Excluir projeto</button></div>';
+  document.body.append(dialog);
+  $('prName').textContent=row.name;
+  $('prDate').textContent='Revisão '+row.revision+' · '+new Date(row.updated_at).toLocaleString('pt-BR');
+  const clear=$('prLocal'),hint=$('prHint'),cancel=$('prCancel'),confirm=$('prConfirm');
+  if(active){
+   const available=canRemoveDraft(row.id,owner,key);
+   clear.parentElement.hidden=!available;
+   clear.checked=available&&!localDirty&&savedSnapshot===lastSnapshot&&bound.revision===row.revision;
+   const describe=()=>{hint.textContent=clear.checked?'O editor será recarregado com as cenas iniciais. Alterações locais e o histórico de desfazer serão perdidos.':'A montagem aberta continuará no editor, sem vínculo com a conta. Para guardá-la, use Salvar como.'};
+   clear.onchange=describe;describe()
+  }else hint.textContent='O projeto aberto no editor será mantido.';
+  dialog.addEventListener('close',()=>{dialog.remove();if(source.isConnected)source.focus()},{once:true});
+  cancel.onclick=()=>dialog.close();
+  confirm.onclick=()=>{
+   if(busy||serial!==authSerial||session?.user.id!==owner)return;
+   const purge=active&&clear.checked,version=lastSnapshot;
+   confirm.disabled=true;dialog.close();
+   run(async()=>{
+    await requireAccess();
+    if(serial!==authSerial||session?.user.id!==owner||active!==currentProject(row.id,owner))return;
+    message('Excluindo projeto…');
+    const {data,error}=await client.from('regie_projects').delete()
+     .eq('user_id',owner).eq('id',row.id).eq('revision',row.revision).select('id');
+    if(serial!==authSerial||session?.user.id!==owner)return;
+    if(error){message('Não foi possível confirmar a exclusão. Atualize a lista e confira sua conexão e seu acesso.',true);return}
+    if(data?.length!==1||data[0].id!==row.id){
+     message('O projeto mudou ou não está mais disponível. Confira a lista atualizada antes de tentar novamente.',true);
+     await list().catch(()=>{});return
+    }
+    const clean=purge&&version===lastSnapshot&&!sliderSaveTimer&&canRemoveDraft(row.id,owner,key);
+    const link=storedBinding(key);
+    if(link?.id===row.id&&link.userId===owner){try{localStorage.removeItem(key)}catch{}}
+    let notice='Projeto excluído da conta.';
+    if(currentProject(row.id,owner)){
+     bound=null;savedSnapshot=null;quickSaveError='';localDirty=true;
+     notice+=' A montagem aberta foi mantida no editor, sem vínculo com a conta.';
+     if(clean){
+      try{
+       localStorage.removeItem(storageKey);
+       undoStack.length=0;internalClipboard=null;
+       message('Projeto e rascunho excluídos. Reabrindo o editor…');
+       window.location.reload();return
+      }catch{notice='Projeto excluído da conta. Não foi possível limpar o rascunho local.'}
+     }else if(purge)notice='Projeto excluído da conta. O rascunho mudou e foi preservado.'
+    }
+    source.closest('li')?.remove();
+    message(notice);
+    await list().catch(()=>message(notice+' Use Atualizar lista para conferir os demais projetos.'))
+   })
+  };
+  dialog.showModal();cancel.focus()
+ }
  async function list(){
   if(!session)return;if(!access.active){$('regieCloudList').replaceChildren();return}
   const owner=session.user.id,serial=authSerial;
@@ -3980,12 +4066,18 @@ setupLavanderiaReview();lavSetupMotionResolution();
   for(const row of data){
    const item=document.createElement('li'),label=document.createElement('div'),name=document.createElement('strong'),date=document.createElement('small'),open=document.createElement('button');
    name.textContent=row.name;date.textContent='Atualizado em '+new Date(row.updated_at).toLocaleString('pt-BR');label.append(name,date);
-   open.type='button';open.textContent='Abrir';open.addEventListener('click',()=>run(()=>openProject(row.id)));item.append(label,open);list.append(item);
+   open.type='button';open.textContent='Abrir';open.addEventListener('click',()=>run(()=>openProject(row.id,item)));const actions=document.createElement('div');actions.className='prActions';actions.append(open);
+   if(currentProject(row.id,owner))item.setAttribute('aria-current','true');
+   if(!MOBILE_VIEWER){
+    const remove=document.createElement('button');remove.type='button';remove.textContent='Excluir';remove.className='prRemove';
+    remove.setAttribute('aria-label','Excluir projeto '+row.name);remove.onclick=()=>confirmRemoval(row,owner,serial,remove);actions.append(remove)
+   }
+   item.append(label,actions);list.append(item);
   }
  }
- async function openProject(id){
+ async function openProject(id,item){
   if(!session)return;await requireAccess();
-  if(!window.confirm('Abrir este projeto substitui as cenas exibidas. Salve o trabalho atual online ou em HTML se quiser mantê-lo. Continuar?'))return;
+  if(!window.confirm('Abrir este projeto substitui as cenas exibidas e limpa o histórico de desfazer. Salve o trabalho atual online ou em HTML se quiser mantê-lo. Continuar?'))return;
   const serial=authSerial,started=stateJSON();
   const {data,error}=await client.from('regie_projects').select('id,name,state,revision').eq('id',id).eq('user_id',session.user.id).single();
   if(error)throw error;if(serial!==authSerial)throw new Error('A conta mudou durante a abertura. Tente novamente.');
@@ -3993,8 +4085,11 @@ setupLavanderiaReview();lavSetupMotionResolution();
   validate(data.state);const previous=stateJSON();
   try{restoreSnapshot(JSON.stringify(data.state));syncLavanderiaReview();lavViewFocus=lavSetActive();resize()}
   catch(e){restoreSnapshot(previous);throw e}
-  pushRevision(previous);updateUndoButton();
-  quickSaveError='';bound={id:data.id,name:data.name,revision:data.revision,userId:session.user.id};savedSnapshot=stateJSON();workingSnapshot=savedSnapshot;localDirty=false;remember();status();message('Projeto aberto. As cenas estão prontas para editar.');
+  // Keep undo and copied assets scoped to the newly opened project.
+  undoStack.length=0;internalClipboard=null;updateUndoButton();
+  quickSaveError='';bound={id:data.id,name:data.name,revision:data.revision,userId:session.user.id};savedSnapshot=stateJSON();workingSnapshot=savedSnapshot;localDirty=false;remember();status();
+  for(const item of $('regieCloudList').querySelectorAll('li'))item.removeAttribute('aria-current');
+  item.setAttribute('aria-current','true');message('Projeto aberto. As cenas estão prontas para editar.');
  }
  async function save(asNew=false){
   if(!session||MOBILE_VIEWER)return;await requireAccess();
@@ -4030,7 +4125,7 @@ setupLavanderiaReview();lavSetupMotionResolution();
  buildShareableHTML=function(options){
   const result=baseBuild(options),doc=new DOMParser().parseFromString(result.html,'text/html');
   doc.querySelector('#regieCloudDialog')?.removeAttribute('open');
-  doc.querySelector('#regieCloudList')?.replaceChildren();doc.querySelector('#regieAccessCard')?.remove();doc.querySelector('#regieAccessBanner')?.remove();doc.querySelector('#regieAccessAdminDialog')?.remove();doc.querySelector('#mapWorkspace')?.removeAttribute('inert');for(const id of ['shareWorkspace','exportPresentation','uxRecord','uxHistory','importHtml'])doc.getElementById(id)?.removeAttribute('disabled');
+  doc.querySelector('#projectRemove')?.remove();doc.querySelector('#regieCloudList')?.replaceChildren();doc.querySelector('#regieAccessCard')?.remove();doc.querySelector('#regieAccessBanner')?.remove();doc.querySelector('#regieAccessAdminDialog')?.remove();doc.querySelector('#mapWorkspace')?.removeAttribute('inert');for(const id of ['shareWorkspace','exportPresentation','uxRecord','uxHistory','importHtml'])doc.getElementById(id)?.removeAttribute('disabled');
   for(const id of ['regieCloudEmail','regieCloudPassword']){const el=doc.getElementById(id);if(el){el.value='';el.removeAttribute('value')}}
   doc.getElementById('regieCloudAccount').textContent='Entre para salvar seus projetos na conta.';
   doc.getElementById('regieCloudMessage').textContent='';doc.getElementById('regieCloudStatus').textContent='Salvo neste navegador';
